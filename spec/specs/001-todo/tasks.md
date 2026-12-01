@@ -73,7 +73,7 @@ Acest document împarte [plan.md](file:///C:/Users/Andra/DSAAI/dsaai-l1/spec/spe
 
 ## Faza 2: Sortare, filtrare și tranziții CRUD (TDD)
 
-### `T005` — [Red] Teste unitare pentru sortare deterministă, filtrare și contoare
+### [x] `T005` — [Red] Teste unitare pentru sortare deterministă, filtrare și contoare
 - **Durată estimată**: 10 min
 - **Fișiere atinse**: `lib/sarcini.test.ts` *(modificat)*
 - **AC-uri / Cazuri limită acoperite**: `AC5`, `AC17`, `AC18`, `AC19`, `Edge 4.1`, `Edge 4.5`

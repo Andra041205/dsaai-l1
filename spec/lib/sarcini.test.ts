@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  comparaSarcini,
+  filtreazaSarcini,
   getLocalTodayYmd,
   isSarcinaDepasita,
   isValidCalendarDateYmd,
   msPanaLaMiezulNoptiiLocal,
+  numaraSarciniPeFiltre,
+  sorteazaSarcini,
   valideazaInputSarcina,
   valideazaTitlu,
   type Prioritate,
+  type Sarcina,
 } from "./sarcini";
 
 describe("date calendaristice locale și stare depășită", () => {
@@ -276,6 +281,214 @@ describe("validare titlu și input sarcină", () => {
         expect(res.errors.prioritate).toBeTruthy();
         expect(res.errors.termen).toBeTruthy();
       }
+    });
+  });
+});
+
+describe("sortare deterministă, filtrare și contoare", () => {
+  const todayYmd = "2026-12-01";
+
+  function maSarcina(overrides: Partial<Sarcina> & { id: string }): Sarcina {
+    return {
+      titlu: `Sarcină ${overrides.id}`,
+      prioritate: "medie",
+      termen: null,
+      completed: false,
+      createdAt: 1000,
+      ...overrides,
+    };
+  }
+
+  describe("comparaSarcini și sorteazaSarcini", () => {
+    it("plasează sarcinile nefinalizate înaintea celor finalizate (AC5)", () => {
+      const finalizataUrgenta = maSarcina({
+        id: "fin",
+        completed: true,
+        termen: "2026-11-01",
+        prioritate: "mare",
+        createdAt: 100,
+      });
+      const activaFaraTermen = maSarcina({
+        id: "act",
+        completed: false,
+        termen: null,
+        prioritate: "mică",
+        createdAt: 5000,
+      });
+
+      expect(comparaSarcini(activaFaraTermen, finalizataUrgenta)).toBeLessThan(0);
+      expect(comparaSarcini(finalizataUrgenta, activaFaraTermen)).toBeGreaterThan(0);
+
+      const sortate = sorteazaSarcini([finalizataUrgenta, activaFaraTermen]);
+      expect(sortate.map((s) => s.id)).toEqual(["act", "fin"]);
+    });
+
+    it("sortează după termen crescător cu null la final și poziționează termenul de azi între trecute și viitoare (AC5, Edge 4.1)", () => {
+      const faraTermen = maSarcina({ id: "fara", termen: null, prioritate: "mare" });
+      const viitor = maSarcina({ id: "viitor", termen: "2026-12-05", prioritate: "mare" });
+      const azi = maSarcina({ id: "azi", termen: "2026-12-01", prioritate: "mică" });
+      const trecut = maSarcina({ id: "trecut", termen: "2026-11-28", prioritate: "mică" });
+
+      const sortate = sorteazaSarcini([faraTermen, viitor, azi, trecut]);
+      expect(sortate.map((s) => s.id)).toEqual(["trecut", "azi", "viitor", "fara"]);
+    });
+
+    it("sortează descrescător după prioritate (mare > medie > mică) la același termen sau fără termen (AC5)", () => {
+      const cuTermenMica = maSarcina({ id: "t-mica", termen: "2026-12-10", prioritate: "mică" });
+      const cuTermenMare = maSarcina({ id: "t-mare", termen: "2026-12-10", prioritate: "mare" });
+      const cuTermenMedie = maSarcina({ id: "t-medie", termen: "2026-12-10", prioritate: "medie" });
+
+      const faraMica = maSarcina({ id: "n-mica", termen: null, prioritate: "mică" });
+      const faraMare = maSarcina({ id: "n-mare", termen: null, prioritate: "mare" });
+      const faraMedie = maSarcina({ id: "n-medie", termen: null, prioritate: "medie" });
+
+      const sortate = sorteazaSarcini([
+        faraMica,
+        cuTermenMica,
+        faraMedie,
+        cuTermenMedie,
+        faraMare,
+        cuTermenMare,
+      ]);
+
+      expect(sortate.map((s) => s.id)).toEqual([
+        "t-mare",
+        "t-medie",
+        "t-mica",
+        "n-mare",
+        "n-medie",
+        "n-mica",
+      ]);
+    });
+
+    it("aplică aceleași reguli de sub-sortare și în grupul sarcinilor finalizate", () => {
+      const finFara = maSarcina({ id: "fin-fara", completed: true, termen: null, prioritate: "mare" });
+      const finTarziu = maSarcina({ id: "fin-tarziu", completed: true, termen: "2026-12-15", prioritate: "mare" });
+      const finDevremeMica = maSarcina({ id: "fin-devreme-mica", completed: true, termen: "2026-12-02", prioritate: "mică" });
+      const finDevremeMare = maSarcina({ id: "fin-devreme-mare", completed: true, termen: "2026-12-02", prioritate: "mare" });
+
+      const sortate = sorteazaSarcini([finFara, finTarziu, finDevremeMica, finDevremeMare]);
+      expect(sortate.map((s) => s.id)).toEqual([
+        "fin-devreme-mare",
+        "fin-devreme-mica",
+        "fin-tarziu",
+        "fin-fara",
+      ]);
+    });
+
+    it("departajează determinist pe createdAt crescător, apoi id crescător (Edge 4.5)", () => {
+      const s1 = maSarcina({ id: "b", termen: "2026-12-05", prioritate: "medie", createdAt: 100 });
+      const s2 = maSarcina({ id: "a", termen: "2026-12-05", prioritate: "medie", createdAt: 200 });
+      const s3 = maSarcina({ id: "c", termen: "2026-12-05", prioritate: "medie", createdAt: 200 });
+
+      expect(comparaSarcini(s1, s2)).toBeLessThan(0);
+      expect(comparaSarcini(s2, s3)).toBeLessThan(0);
+      expect(comparaSarcini(s2, s2)).toBe(0);
+
+      const sortate = sorteazaSarcini([s3, s2, s1]);
+      expect(sortate.map((s) => s.id)).toEqual(["b", "a", "c"]);
+    });
+
+    it("nu mută array-ul original la sortare", () => {
+      const prima = maSarcina({ id: "prima", termen: null });
+      const aDoua = maSarcina({ id: "a-doua", termen: "2026-12-01" });
+      const original = [prima, aDoua];
+
+      const sortate = sorteazaSarcini(original);
+
+      expect(sortate).not.toBe(original);
+      expect(original.map((s) => s.id)).toEqual(["prima", "a-doua"]);
+      expect(sortate.map((s) => s.id)).toEqual(["a-doua", "prima"]);
+    });
+  });
+
+  describe("filtreazaSarcini", () => {
+    const depasitaVeche = maSarcina({ id: "dep-1", termen: "2026-11-20", prioritate: "mică" });
+    const depasitaRecenta = maSarcina({ id: "dep-2", termen: "2026-11-30", prioritate: "mare" });
+    const termenAzi = maSarcina({ id: "azi", termen: "2026-12-01", prioritate: "medie" });
+    const termenViitor = maSarcina({ id: "viitor", termen: "2026-12-10", prioritate: "mare" });
+    const faraTermen = maSarcina({ id: "fara", termen: null, prioritate: "mare" });
+    const finalizataTrecut = maSarcina({ id: "fin-1", termen: "2026-11-15", completed: true });
+    const finalizataFara = maSarcina({ id: "fin-2", termen: null, completed: true });
+
+    const listaNesortata = [
+      finalizataFara,
+      faraTermen,
+      termenViitor,
+      depasitaRecenta,
+      finalizataTrecut,
+      termenAzi,
+      depasitaVeche,
+    ];
+
+    it("returnează toate sarcinile sortate conform AC5 pentru filtrul 'toate' (AC17, AC18)", () => {
+      expect(
+        filtreazaSarcini(listaNesortata, "toate", todayYmd).map((s) => s.id),
+      ).toEqual([
+        "dep-1",
+        "dep-2",
+        "azi",
+        "viitor",
+        "fara",
+        "fin-1",
+        "fin-2",
+      ]);
+    });
+
+    it("include toate sarcinile nefinalizate (trecut, azi, viitor, fără termen) pentru filtrul 'active' în ordinea AC5 (AC18)", () => {
+      expect(
+        filtreazaSarcini(listaNesortata, "active", todayYmd).map((s) => s.id),
+      ).toEqual(["dep-1", "dep-2", "azi", "viitor", "fara"]);
+    });
+
+    it("include doar sarcinile finalizate pentru filtrul 'finalizate' în ordinea AC5 (AC18)", () => {
+      expect(
+        filtreazaSarcini(listaNesortata, "finalizate", todayYmd).map((s) => s.id),
+      ).toEqual(["fin-1", "fin-2"]);
+    });
+
+    it("include doar sarcinile nefinalizate cu termen strict < todayYmd pentru filtrul 'depasite' (AC18, Edge 4.1)", () => {
+      expect(
+        filtreazaSarcini(listaNesortata, "depasite", todayYmd).map((s) => s.id),
+      ).toEqual(["dep-1", "dep-2"]);
+    });
+
+    it("returnează [] fără erori pe listă goală sau când niciun element nu corespunde filtrului (AC19)", () => {
+      expect(filtreazaSarcini([], "toate", todayYmd)).toEqual([]);
+      expect(filtreazaSarcini([], "depasite", todayYmd)).toEqual([]);
+
+      const doarActiveLaZi = [termenAzi, termenViitor, faraTermen];
+      expect(filtreazaSarcini(doarActiveLaZi, "finalizate", todayYmd)).toEqual([]);
+      expect(filtreazaSarcini(doarActiveLaZi, "depasite", todayYmd)).toEqual([]);
+    });
+  });
+
+  describe("numaraSarciniPeFiltre", () => {
+    it("calculează contoare exacte pentru toate cele 4 filtre (AC17, AC18)", () => {
+      const sarcini: Sarcina[] = [
+        maSarcina({ id: "1", termen: "2026-11-30", completed: false }),
+        maSarcina({ id: "2", termen: "2026-12-01", completed: false }),
+        maSarcina({ id: "3", termen: "2026-12-05", completed: false }),
+        maSarcina({ id: "4", termen: null, completed: false }),
+        maSarcina({ id: "5", termen: "2026-11-20", completed: true }),
+        maSarcina({ id: "6", termen: null, completed: true }),
+      ];
+
+      expect(numaraSarciniPeFiltre(sarcini, todayYmd)).toEqual({
+        toate: 6,
+        active: 4,
+        finalizate: 2,
+        depasite: 1,
+      });
+    });
+
+    it("returnează zero pentru toate filtrele când lista este goală", () => {
+      expect(numaraSarciniPeFiltre([], todayYmd)).toEqual({
+        toate: 0,
+        active: 0,
+        finalizate: 0,
+        depasite: 0,
+      });
     });
   });
 });
