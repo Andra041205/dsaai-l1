@@ -4,6 +4,9 @@ import {
   isSarcinaDepasita,
   isValidCalendarDateYmd,
   msPanaLaMiezulNoptiiLocal,
+  valideazaInputSarcina,
+  valideazaTitlu,
+  type Prioritate,
 } from "./sarcini";
 
 describe("date calendaristice locale și stare depășită", () => {
@@ -98,6 +101,181 @@ describe("date calendaristice locale și stare depășită", () => {
     it("returnează un interval pozitiv când este apelată fără argument", () => {
       const ms = msPanaLaMiezulNoptiiLocal();
       expect(ms).toBeGreaterThan(0);
+    });
+  });
+});
+
+describe("validare titlu și input sarcină", () => {
+  describe("valideazaTitlu", () => {
+    it("respinge titlul gol sau format exclusiv din spații albe (AC2)", () => {
+      for (const gol of ["", "   ", "\t\n "]) {
+        const res = valideazaTitlu(gol);
+        expect(res.valid).toBe(false);
+        if (!res.valid) {
+          expect(res.error.trim().length).toBeGreaterThan(0);
+        }
+      }
+    });
+
+    it("acceptă titlu de 1 caracter și exact 120 de caractere (AC3, Edge 4.5)", () => {
+      expect(valideazaTitlu("a")).toEqual({ valid: true, titlu: "a" });
+
+      const titlu120 = "a".repeat(120);
+      expect(valideazaTitlu(titlu120)).toEqual({ valid: true, titlu: titlu120 });
+    });
+
+    it("aplică trim() înainte de măsurarea lungimii și returnează titlul curățat", () => {
+      expect(valideazaTitlu("  abc  ")).toEqual({ valid: true, titlu: "abc" });
+
+      const titlu120CuSpatii = `  ${"a".repeat(120)}  `;
+      expect(valideazaTitlu(titlu120CuSpatii)).toEqual({
+        valid: true,
+        titlu: "a".repeat(120),
+      });
+    });
+
+    it("respinge titlu cu 121 de caractere după trim() (AC3)", () => {
+      const res = valideazaTitlu("a".repeat(121));
+      expect(res.valid).toBe(false);
+      if (!res.valid) {
+        expect(res.error.trim().length).toBeGreaterThan(0);
+      }
+    });
+
+    it("păstrează intact HTML-ul potențial periculos și măsoară limita de 120 pe textul brut (Edge 4.4)", () => {
+      expect(valideazaTitlu("<script>alert(1)</script>")).toEqual({
+        valid: true,
+        titlu: "<script>alert(1)</script>",
+      });
+      expect(valideazaTitlu("<img src=x onerror=alert(1)>")).toEqual({
+        valid: true,
+        titlu: "<img src=x onerror=alert(1)>",
+      });
+
+      const html120 = "<" + "a".repeat(118) + ">";
+      expect(html120).toHaveLength(120);
+      expect(valideazaTitlu(html120)).toEqual({ valid: true, titlu: html120 });
+    });
+  });
+
+  describe("valideazaInputSarcina", () => {
+    it("aplică prioritatea implicită 'medie' și normalizează termenul absent/gol la null (AC1)", () => {
+      expect(valideazaInputSarcina({ titlu: "Cumpără pâine" })).toEqual({
+        valid: true,
+        data: {
+          titlu: "Cumpără pâine",
+          prioritate: "medie",
+          termen: null,
+        },
+      });
+
+      expect(
+        valideazaInputSarcina({
+          titlu: "  Plătește factura  ",
+          prioritate: "mare",
+          termen: "",
+        }),
+      ).toEqual({
+        valid: true,
+        data: {
+          titlu: "Plătește factura",
+          prioritate: "mare",
+          termen: null,
+        },
+      });
+
+      expect(
+        valideazaInputSarcina({
+          titlu: "Sună medicul",
+          prioritate: "mică",
+          termen: null,
+        }),
+      ).toEqual({
+        valid: true,
+        data: {
+          titlu: "Sună medicul",
+          prioritate: "mică",
+          termen: null,
+        },
+      });
+    });
+
+    it("acceptă un input complet cu termen calendaristic valid", () => {
+      expect(
+        valideazaInputSarcina({
+          titlu: "Trimite raportul",
+          prioritate: "mare",
+          termen: "2026-12-15",
+        }),
+      ).toEqual({
+        valid: true,
+        data: {
+          titlu: "Trimite raportul",
+          prioritate: "mare",
+          termen: "2026-12-15",
+        },
+      });
+    });
+
+    it("respinge o prioritate necunoscută", () => {
+      const res = valideazaInputSarcina({
+        titlu: "Sarcină validă",
+        prioritate: "urgentă" as unknown as Prioritate,
+      });
+
+      expect(res.valid).toBe(false);
+      if (!res.valid) {
+        expect(res.errors.prioritate).toBeTruthy();
+      }
+    });
+
+    it("respinge un termen calendaristic invalid", () => {
+      for (const termenInvalid of ["2026-02-30", "01-12-2026"]) {
+        const res = valideazaInputSarcina({
+          titlu: "Sarcină validă",
+          termen: termenInvalid,
+        });
+
+        expect(res.valid).toBe(false);
+        if (!res.valid) {
+          expect(res.errors.termen).toBeTruthy();
+        }
+      }
+    });
+
+    it("respinge titlul invalid în inputul de sarcină (AC2, AC3, AC10)", () => {
+      const resGol = valideazaInputSarcina({
+        titlu: "   ",
+        prioritate: "medie",
+        termen: "2026-12-15",
+      });
+      expect(resGol.valid).toBe(false);
+      if (!resGol.valid) {
+        expect(resGol.errors.titlu).toBeTruthy();
+      }
+
+      const resLung = valideazaInputSarcina({
+        titlu: "a".repeat(121),
+      });
+      expect(resLung.valid).toBe(false);
+      if (!resLung.valid) {
+        expect(resLung.errors.titlu).toBeTruthy();
+      }
+    });
+
+    it("raportează toate erorile de câmp când mai multe câmpuri sunt invalide", () => {
+      const res = valideazaInputSarcina({
+        titlu: "",
+        prioritate: "critic" as unknown as Prioritate,
+        termen: "2026-02-30",
+      });
+
+      expect(res.valid).toBe(false);
+      if (!res.valid) {
+        expect(res.errors.titlu).toBeTruthy();
+        expect(res.errors.prioritate).toBeTruthy();
+        expect(res.errors.termen).toBeTruthy();
+      }
     });
   });
 });

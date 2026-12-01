@@ -46,7 +46,7 @@ Acest document împarte [plan.md](file:///C:/Users/Andra/DSAAI/dsaai-l1/spec/spe
   - Rulează `npx vitest run lib/sarcini.test.ts` și `npx tsc --noEmit`.
   - **Rezultat așteptat (Green)**: toate testele din `T001` trec și nu există erori TypeScript.
 
-### `T003` — [Red] Teste unitare pentru validarea titlului și a inputului de sarcină
+### [x] `T003` — [Red] Teste unitare pentru validarea titlului și a inputului de sarcină
 - **Durată estimată**: 10 min
 - **Fișiere atinse**: `lib/sarcini.test.ts` *(modificat)*
 - **AC-uri / Cazuri limită acoperite**: `AC1`, `AC2`, `AC3`, `AC10`, `Edge 4.4`, `Edge 4.5`
