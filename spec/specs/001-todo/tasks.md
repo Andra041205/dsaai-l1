@@ -20,7 +20,7 @@ Acest document împarte [plan.md](file:///C:/Users/Andra/DSAAI/dsaai-l1/spec/spe
 
 ## Faza 1: Date locale, stare „depășită” și validări (TDD)
 
-### `T001` — [Red] Teste unitare pentru date calendaristice locale și stare „depășită”
+### [x] `T001` — [Red] Teste unitare pentru date calendaristice locale și stare „depășită”
 - **Durată estimată**: 10 min
 - **Fișiere atinse**: `lib/sarcini.test.ts` *(nou)*
 - **AC-uri / Cazuri limită acoperite**: `AC14`, `AC16`, `Edge 4.1`, `Edge 4.2`
