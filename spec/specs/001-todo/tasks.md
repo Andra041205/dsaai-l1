@@ -86,7 +86,7 @@ Acest document împarte [plan.md](file:///C:/Users/Andra/DSAAI/dsaai-l1/spec/spe
   - Rulează `npx vitest run lib/sarcini.test.ts`.
   - **Rezultat așteptat (Red)**: noile teste de sortare și filtrare eșuează.
 
-### `T006` — [Green] Implementare sortare, filtrare și contoare
+### [x] `T006` — [Green] Implementare sortare, filtrare și contoare
 - **Durată estimată**: 10 min
 - **Fișiere atinse**: `lib/sarcini.ts` *(modificat)*
 - **AC-uri / Cazuri limită acoperite**: `AC5`, `AC17`, `AC18`, `AC19`, `Edge 4.1`, `Edge 4.5`

@@ -55,6 +55,11 @@ const PRIORITATI_VALIDE: ReadonlySet<string> = new Set<Prioritate>([
   "medie",
   "mare",
 ]);
+const ORDINE_PRIORITATE: Record<Prioritate, number> = {
+  mare: 0,
+  medie: 1,
+  mică: 2,
+};
 const YMD_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 function isPrioritateValida(value: unknown): value is Prioritate {
@@ -169,4 +174,98 @@ export function valideazaInputSarcina(input: InputSarcina): RezultatValidareInpu
       termen,
     },
   };
+}
+
+/** Comparator determinist (AC5): nefinalizate înainte, termen crescător cu null la final, prioritate descrescătoare, createdAt, id. */
+export function comparaSarcini(a: Sarcina, b: Sarcina): number {
+  if (a.completed !== b.completed) {
+    return a.completed ? 1 : -1;
+  }
+
+  if (a.termen !== b.termen) {
+    if (a.termen === null) {
+      return 1;
+    }
+    if (b.termen === null) {
+      return -1;
+    }
+    return a.termen < b.termen ? -1 : 1;
+  }
+
+  const diffPrioritate =
+    ORDINE_PRIORITATE[a.prioritate] - ORDINE_PRIORITATE[b.prioritate];
+  if (diffPrioritate !== 0) {
+    return diffPrioritate;
+  }
+
+  if (a.createdAt !== b.createdAt) {
+    return a.createdAt - b.createdAt;
+  }
+
+  if (a.id === b.id) {
+    return 0;
+  }
+  return a.id < b.id ? -1 : 1;
+}
+
+/** Returnează o copie nouă a listei sortată determinist prin `comparaSarcini`. */
+export function sorteazaSarcini(sarcini: readonly Sarcina[]): Sarcina[] {
+  return [...sarcini].sort(comparaSarcini);
+}
+
+function corespundeFiltrului(
+  sarcina: Sarcina,
+  filtru: FiltruSarcina,
+  todayYmd: string,
+): boolean {
+  switch (filtru) {
+    case "toate":
+      return true;
+    case "active":
+      return !sarcina.completed;
+    case "finalizate":
+      return sarcina.completed;
+    case "depasite":
+      return isSarcinaDepasita(sarcina, todayYmd);
+  }
+}
+
+/** Filtrează sarcinile după filtrul activ și garantează ordinea deterministă `AC5`. */
+export function filtreazaSarcini(
+  sarcini: readonly Sarcina[],
+  filtru: FiltruSarcina,
+  todayYmd: string,
+): Sarcina[] {
+  if (filtru === "toate") {
+    return sorteazaSarcini(sarcini);
+  }
+  return sarcini
+    .filter((sarcina) => corespundeFiltrului(sarcina, filtru, todayYmd))
+    .sort(comparaSarcini);
+}
+
+/** Calculează contoarele exacte pentru toate cele 4 filtre de sarcini. */
+export function numaraSarciniPeFiltre(
+  sarcini: readonly Sarcina[],
+  todayYmd: string,
+): Record<FiltruSarcina, number> {
+  const contoare: Record<FiltruSarcina, number> = {
+    toate: sarcini.length,
+    active: 0,
+    finalizate: 0,
+    depasite: 0,
+  };
+
+  for (const sarcina of sarcini) {
+    if (sarcina.completed) {
+      contoare.finalizate += 1;
+    } else {
+      contoare.active += 1;
+      if (isSarcinaDepasita(sarcina, todayYmd)) {
+        contoare.depasite += 1;
+      }
+    }
+  }
+
+  return contoare;
 }
