@@ -35,7 +35,7 @@ Acest document împarte [plan.md](file:///C:/Users/Andra/DSAAI/dsaai-l1/spec/spe
   - Rulează `npm test` (sau `npx vitest run lib/sarcini.test.ts`).
   - **Rezultat așteptat (Red)**: testele eșuează deoarece `lib/sarcini.ts` nu există încă.
 
-### `T002` — [Green] Tipuri publice, constante și funcții pentru date locale și stare „depășită”
+### [x] `T002` — [Green] Tipuri publice, constante și funcții pentru date locale și stare „depășită”
 - **Durată estimată**: 10 min
 - **Fișiere atinse**: `lib/sarcini.ts` *(nou)*
 - **AC-uri / Cazuri limită acoperite**: `AC14`, `AC16`, `Edge 4.1`, `Edge 4.2`
