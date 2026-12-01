@@ -50,7 +50,16 @@ export const MAX_TITLU_LENGTH = 120;
 export const PRIORITATE_IMPLICITA: Prioritate = "medie";
 export const STORAGE_KEY = "todo.sarcini.v1";
 
+const PRIORITATI_VALIDE: ReadonlySet<string> = new Set<Prioritate>([
+  "mică",
+  "medie",
+  "mare",
+]);
 const YMD_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function isPrioritateValida(value: unknown): value is Prioritate {
+  return typeof value === "string" && PRIORITATI_VALIDE.has(value);
+}
 
 /** Formatează data calendaristică locală ca `YYYY-MM-DD`, fără conversie UTC. */
 export function getLocalTodayYmd(now: Date = new Date()): string {
@@ -105,4 +114,59 @@ export function msPanaLaMiezulNoptiiLocal(now: Date = new Date()): number {
     50,
   );
   return Math.max(1, nextMidnight.getTime() - now.getTime());
+}
+
+/** Validează titlul unei sarcini: elimină spațiile de la capete și verifică lungimea `1..120` pe text brut. */
+export function valideazaTitlu(rawTitlu: string): RezultatValidareTitlu {
+  const titlu = rawTitlu.trim();
+  if (titlu.length === 0) {
+    return { valid: false, error: "Titlul sarcinii este obligatoriu." };
+  }
+  if (titlu.length > MAX_TITLU_LENGTH) {
+    return {
+      valid: false,
+      error: `Titlul sarcinii nu poate depăși ${MAX_TITLU_LENGTH} de caractere.`,
+    };
+  }
+  return { valid: true, titlu };
+}
+
+/** Validează și normalizează datele de intrare ale unei sarcini (titlu, prioritate, termen). */
+export function valideazaInputSarcina(input: InputSarcina): RezultatValidareInput {
+  const errors: { titlu?: string; prioritate?: string; termen?: string } = {};
+
+  const rezultatTitlu = valideazaTitlu(input.titlu);
+  if (!rezultatTitlu.valid) {
+    errors.titlu = rezultatTitlu.error;
+  }
+
+  const prioritate =
+    input.prioritate === undefined ? PRIORITATE_IMPLICITA : input.prioritate;
+  if (!isPrioritateValida(prioritate)) {
+    errors.prioritate = "Prioritatea selectată nu este validă.";
+  }
+
+  const rawTermen = input.termen;
+  let termen: string | null = null;
+  if (rawTermen !== undefined && rawTermen !== null && rawTermen !== "") {
+    if (!isValidCalendarDateYmd(rawTermen)) {
+      errors.termen =
+        "Termenul trebuie să fie o dată calendaristică validă (YYYY-MM-DD).";
+    } else {
+      termen = rawTermen;
+    }
+  }
+
+  if (!rezultatTitlu.valid || !isPrioritateValida(prioritate) || errors.termen) {
+    return { valid: false, errors };
+  }
+
+  return {
+    valid: true,
+    data: {
+      titlu: rezultatTitlu.titlu,
+      prioritate,
+      termen,
+    },
+  };
 }

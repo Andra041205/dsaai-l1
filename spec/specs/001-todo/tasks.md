@@ -58,7 +58,7 @@ Acest document împarte [plan.md](file:///C:/Users/Andra/DSAAI/dsaai-l1/spec/spe
   - Rulează `npx vitest run lib/sarcini.test.ts`.
   - **Rezultat așteptat (Red)**: noile teste eșuează (funcțiile lipsesc din `lib/sarcini.ts`).
 
-### `T004` — [Green] Implementare `valideazaTitlu` și `valideazaInputSarcina`
+### [x] `T004` — [Green] Implementare `valideazaTitlu` și `valideazaInputSarcina`
 - **Durată estimată**: 10 min
 - **Fișiere atinse**: `lib/sarcini.ts` *(modificat)*
 - **AC-uri / Cazuri limită acoperite**: `AC1`, `AC2`, `AC3`, `AC10`, `Edge 4.4`, `Edge 4.5`
