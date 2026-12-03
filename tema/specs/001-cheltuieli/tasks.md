@@ -1,7 +1,7 @@
-# Task-uri â€” ÃŽmpÄƒrÈ›irea cheltuielilor Ã®ntre colegi
+# Task-uri Ã¢â‚¬â€ ÃƒÅ½mpÃ„Æ’rÃˆâ€ºirea cheltuielilor ÃƒÂ®ntre colegi
 
-- [x] `T001` IniÈ›ializare proiect `tema/`, Vitest È™i `AGENTS.md`.
-- [x] `T002` Scrie teste Vitest Ã®n `lib/cheltuieli.test.ts` pentru conversie bani, Ã®mpÄƒrÈ›ire cu rest, solduri È™i transferuri (AC1â€“AC8).
-- [x] `T003` ImplementeazÄƒ funcÈ›iile pure Ã®n `lib/cheltuieli.ts` È™i ruleazÄƒ `npm test`.
-- [x] `T004` ImplementeazÄƒ interfaÈ›a Ã®n `app/components/CheltuieliApp.tsx`, `app/page.tsx` È™i stilurile.
-- [ ] `T005` RuleazÄƒ `npm test`, `npm run lint` È™i `npm run build` È™i verificÄƒ starea Git.
+- [x] `T001` IniÃˆâ€ºializare proiect `tema/`, Vitest Ãˆâ„¢i `AGENTS.md`.
+- [x] `T002` Scrie teste Vitest ÃƒÂ®n `lib/cheltuieli.test.ts` pentru conversie bani, ÃƒÂ®mpÃ„Æ’rÃˆâ€ºire cu rest, solduri Ãˆâ„¢i transferuri (AC1Ã¢â‚¬â€œAC8).
+- [x] `T003` ImplementeazÃ„Æ’ funcÃˆâ€ºiile pure ÃƒÂ®n `lib/cheltuieli.ts` Ãˆâ„¢i ruleazÃ„Æ’ `npm test`.
+- [x] `T004` ImplementeazÃ„Æ’ interfaÃˆâ€ºa ÃƒÂ®n `app/components/CheltuieliApp.tsx`, `app/page.tsx` Ãˆâ„¢i stilurile.
+- [x] `T005` RuleazÃ„Æ’ `npm test`, `npm run lint` Ãˆâ„¢i `npm run build` Ãˆâ„¢i verificÃ„Æ’ starea Git.

@@ -17,7 +17,6 @@ import styles from "../page.module.css";
 export function CheltuieliApp() {
   const [participanti, setParticipanti] = useState<Participant[]>([]);
   const [cheltuieli, setCheltuieli] = useState<Cheltuiala[]>([]);
-  const [hydrated, setHydrated] = useState(false);
   const [alertaStorage, setAlertaStorage] = useState<string | null>(null);
 
   const [numeNou, setNumeNou] = useState("");
@@ -28,6 +27,23 @@ export function CheltuieliApp() {
   const [platitorId, setPlatitorId] = useState("");
   const [selectatiIds, setSelectatiIds] = useState<string[]>([]);
   const [eroareCheltuiala, setEroareCheltuiala] = useState<string | null>(null);
+
+  const persistaInStorage = (
+    urmParticipanti: Participant[],
+    urmCheltuieli: Cheltuiala[]
+  ) => {
+    try {
+      window.localStorage.setItem(
+        CHEIE_STORAGE_CHELTUIELI,
+        JSON.stringify({
+          participanti: urmParticipanti,
+          cheltuieli: urmCheltuieli,
+        })
+      );
+    } catch {
+      setAlertaStorage("Nu s-a putut salva starea în localStorage.");
+    }
+  };
 
   useEffect(() => {
     let activ = true;
@@ -52,26 +68,11 @@ export function CheltuieliApp() {
           "Nu s-a putut accesa localStorage; modificările rămân în sesiunea curentă."
         );
       }
-      setHydrated(true);
     });
     return () => {
       activ = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      window.localStorage.setItem(
-        CHEIE_STORAGE_CHELTUIELI,
-        JSON.stringify({ participanti, cheltuieli })
-      );
-    } catch {
-      setAlertaStorage(
-        "Nu s-a putut salva starea în localStorage."
-      );
-    }
-  }, [participanti, cheltuieli, hydrated]);
 
   const handleAdaugaParticipant = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -81,13 +82,15 @@ export function CheltuieliApp() {
       return;
     }
     const nou = res.participanti[res.participanti.length - 1];
+    const urmSelectati = [...selectatiIds, nou.id];
     setParticipanti(res.participanti);
     setNumeNou("");
     setEroareParticipant(null);
     if (!platitorId) {
       setPlatitorId(nou.id);
     }
-    setSelectatiIds((prev) => [...prev, nou.id]);
+    setSelectatiIds(urmSelectati);
+    persistaInStorage(res.participanti, cheltuieli);
   };
 
   const toggleSelectat = (id: string) => {
@@ -112,6 +115,7 @@ export function CheltuieliApp() {
     setDescriere("");
     setSumaText("");
     setEroareCheltuiala(null);
+    persistaInStorage(participanti, res.cheltuieli);
   };
 
   const solduri = calculeazaSolduri(participanti, cheltuieli);
