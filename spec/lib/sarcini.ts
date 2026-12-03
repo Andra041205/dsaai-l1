@@ -356,3 +356,155 @@ export function stergeSarcina(
 ): Sarcina[] {
   return sarcini.filter((s) => s.id !== id);
 }
+
+export const CHEIE_STORAGE_SARCINI = "todo.sarcini.v1";
+
+export type StorageMinimal = Pick<Storage, "getItem" | "setItem">;
+
+export function parseazaSarcina(raw: unknown): Sarcina | null {
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.id !== "string" || obj.id.trim().length === 0) {
+    return null;
+  }
+
+  if (typeof obj.completed !== "boolean") {
+    return null;
+  }
+
+  if (typeof obj.createdAt !== "number" || !Number.isFinite(obj.createdAt)) {
+    return null;
+  }
+
+  let prioritate: Prioritate | null = null;
+  if (obj.prioritate === "mică" || obj.prioritate === "mica") {
+    prioritate = "mică";
+  } else if (obj.prioritate === "medie" || obj.prioritate === "mare") {
+    prioritate = obj.prioritate;
+  }
+  if (!prioritate) {
+    return null;
+  }
+
+  let termen: string | null = null;
+  if (obj.termen !== null && obj.termen !== undefined) {
+    if (typeof obj.termen !== "string" || !isValidCalendarDateYmd(obj.termen)) {
+      return null;
+    }
+    termen = obj.termen;
+  }
+
+  if (typeof obj.titlu !== "string") {
+    return null;
+  }
+  const titluValidat = valideazaTitlu(obj.titlu);
+  if (!titluValidat.valid) {
+    return null;
+  }
+
+  return {
+    id: obj.id,
+    titlu: titluValidat.titlu,
+    prioritate,
+    termen,
+    completed: obj.completed,
+    createdAt: obj.createdAt,
+  };
+}
+
+export function deserializaSarcini(rawText: string | null): RezultatDeserializare {
+  if (rawText === null) {
+    return {
+      sarcini: [],
+      corupteIgnorate: 0,
+      eroareRadacina: false,
+    };
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    return {
+      sarcini: [],
+      corupteIgnorate: 0,
+      eroareRadacina: true,
+    };
+  }
+
+  if (!Array.isArray(parsed)) {
+    return {
+      sarcini: [],
+      corupteIgnorate: 0,
+      eroareRadacina: true,
+    };
+  }
+
+  const valide: Sarcina[] = [];
+  let corupteIgnorate = 0;
+
+  for (const item of parsed) {
+    const sarcina = parseazaSarcina(item);
+    if (sarcina) {
+      valide.push(sarcina);
+    } else {
+      corupteIgnorate += 1;
+    }
+  }
+
+  return {
+    sarcini: sorteazaSarcini(valide),
+    corupteIgnorate,
+    eroareRadacina: false,
+  };
+}
+
+export function citesteSarciniDinStorage(
+  storage: StorageMinimal | null | undefined,
+  cheie: string = CHEIE_STORAGE_SARCINI
+): RezultatCitireStorage {
+  if (!storage) {
+    return {
+      sarcini: [],
+      corupteIgnorate: 0,
+      eroareRadacina: false,
+      storageIndisponibil: true,
+    };
+  }
+
+  try {
+    const raw = storage.getItem(cheie);
+    const rez = deserializaSarcini(raw);
+    return {
+      ...rez,
+      storageIndisponibil: false,
+    };
+  } catch {
+    return {
+      sarcini: [],
+      corupteIgnorate: 0,
+      eroareRadacina: false,
+      storageIndisponibil: true,
+    };
+  }
+}
+
+export function salveazaSarciniInStorage(
+  storage: StorageMinimal | null | undefined,
+  sarcini: readonly Sarcina[],
+  cheie: string = CHEIE_STORAGE_SARCINI
+): RezultatScriereStorage {
+  if (!storage) {
+    return { ok: false };
+  }
+
+  try {
+    storage.setItem(cheie, JSON.stringify(sarcini));
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}
