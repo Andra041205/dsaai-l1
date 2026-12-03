@@ -269,3 +269,90 @@ export function numaraSarciniPeFiltre(
 
   return contoare;
 }
+
+export function adaugaSarcina(
+  sarcini: readonly Sarcina[],
+  input: InputSarcina,
+  deps?: { id?: string; now?: number }
+): { ok: true; sarcini: Sarcina[]; sarcinaNoua: Sarcina } | { ok: false; error: string } {
+  const validat = valideazaInputSarcina(input);
+  if (!validat.valid) {
+    const mesaj =
+      validat.errors.titlu ??
+      validat.errors.prioritate ??
+      validat.errors.termen ??
+      "Date invalide pentru sarcină.";
+    return { ok: false, error: mesaj };
+  }
+
+  const now = deps?.now ?? Date.now();
+  const id =
+    deps?.id ??
+    (typeof globalThis.crypto !== "undefined" && typeof globalThis.crypto.randomUUID === "function"
+      ? globalThis.crypto.randomUUID()
+      : `${now}-${Math.random().toString(36).slice(2, 10)}`);
+
+  const sarcinaNoua: Sarcina = {
+    id,
+    titlu: validat.data.titlu,
+    prioritate: validat.data.prioritate,
+    termen: validat.data.termen,
+    completed: false,
+    createdAt: now,
+  };
+
+  return {
+    ok: true,
+    sarcini: sorteazaSarcini([...sarcini, sarcinaNoua]),
+    sarcinaNoua,
+  };
+}
+
+export function comutaFinalizareSarcina(
+  sarcini: readonly Sarcina[],
+  id: string
+): Sarcina[] {
+  const actualizate = sarcini.map((s) =>
+    s.id === id ? { ...s, completed: !s.completed } : s
+  );
+  return sorteazaSarcini(actualizate);
+}
+
+export function editeazaSarcina(
+  sarcini: readonly Sarcina[],
+  id: string,
+  patch: { titlu: string; prioritate: Prioritate; termen: string | null }
+): RezultatMutatieLista {
+  const validat = valideazaInputSarcina(patch);
+  if (!validat.valid) {
+    const mesaj =
+      validat.errors.titlu ??
+      validat.errors.prioritate ??
+      validat.errors.termen ??
+      "Date invalide pentru editare.";
+    return { ok: false, error: mesaj };
+  }
+
+  const actualizate = sarcini.map((s) =>
+    s.id === id
+      ? {
+          ...s,
+          titlu: validat.data.titlu,
+          prioritate: validat.data.prioritate,
+          termen: validat.data.termen,
+        }
+      : s
+  );
+
+  return {
+    ok: true,
+    sarcini: sorteazaSarcini(actualizate),
+  };
+}
+
+export function stergeSarcina(
+  sarcini: readonly Sarcina[],
+  id: string
+): Sarcina[] {
+  return sarcini.filter((s) => s.id !== id);
+}

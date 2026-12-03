@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  adaugaSarcina,
   comparaSarcini,
+  comutaFinalizareSarcina,
+  editeazaSarcina,
   filtreazaSarcini,
   getLocalTodayYmd,
   isSarcinaDepasita,
@@ -8,6 +11,7 @@ import {
   msPanaLaMiezulNoptiiLocal,
   numaraSarciniPeFiltre,
   sorteazaSarcini,
+  stergeSarcina,
   valideazaInputSarcina,
   valideazaTitlu,
   type Prioritate,
@@ -491,6 +495,17 @@ describe("sortare deterministă, filtrare și contoare", () => {
       });
     });
   });
+});
+
+const maSarcina = (
+  partial: Partial<Sarcina> & Pick<Sarcina, "id" | "titlu">
+): Sarcina => ({
+  id: partial.id,
+  titlu: partial.titlu,
+  prioritate: partial.prioritate ?? "medie",
+  termen: partial.termen ?? null,
+  completed: partial.completed ?? false,
+  createdAt: partial.createdAt ?? 1000,
 });
 
 describe("CRUD imutabil si resortare automata (AC2-AC4, AC6-AC11, AC13, Edge 4.5)", () => {

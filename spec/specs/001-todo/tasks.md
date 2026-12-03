@@ -251,3 +251,4 @@ Acest document Ã®mparte [plan.md](file:///C:/Users/Andra/DSAAI/dsaai-l1/spec/s
     - `npm run lint`: 0 erori ESLint.
     - `npm run build`: build Next.js reuÈ™it, fÄƒrÄƒ erori TypeScript sau avertismente/erori `cacheComponents` (`blocking-prerender-*`).
 
+
