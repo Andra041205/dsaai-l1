@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   valideazaInputSarcina,
   type Prioritate,
@@ -47,14 +47,13 @@ export function TodoItem({
   const [termenDraft, setTermenDraft] = useState<string>(sarcina.termen ?? "");
   const [eroareEditare, setEroareEditare] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (isEditing) {
-      setTitluDraft(sarcina.titlu);
-      setPrioritateDraft(sarcina.prioritate);
-      setTermenDraft(sarcina.termen ?? "");
-      setEroareEditare(null);
-    }
-  }, [isEditing, sarcina.id, sarcina.titlu, sarcina.prioritate, sarcina.termen]);
+  const handleOpenEdit = () => {
+    setTitluDraft(sarcina.titlu);
+    setPrioritateDraft(sarcina.prioritate);
+    setTermenDraft(sarcina.termen ?? "");
+    setEroareEditare(null);
+    onStartEdit(sarcina.id);
+  };
 
   const handleSubmitEdit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -122,7 +121,7 @@ export function TodoItem({
           <button
             type="button"
             className={styles.secondaryButton}
-            onClick={() => onStartEdit(sarcina.id)}
+            onClick={handleOpenEdit}
           >
             Editează
           </button>
