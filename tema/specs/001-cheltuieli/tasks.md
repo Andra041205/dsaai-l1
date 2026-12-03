@@ -1,7 +1,7 @@
-# Task-uri — Împărțirea cheltuielilor între colegi
+# Task-uri â€” ÃŽmpÄƒrÈ›irea cheltuielilor Ã®ntre colegi
 
-- [x] `T001` Inițializare proiect `tema/`, Vitest și `AGENTS.md`.
-- [x] `T002` Scrie teste Vitest în `lib/cheltuieli.test.ts` pentru conversie bani, împărțire cu rest, solduri și transferuri (AC1–AC8).
-- [x] `T003` Implementează funcțiile pure în `lib/cheltuieli.ts` și rulează `npm test`.
-- [ ] `T004` Implementează interfața în `app/components/CheltuieliApp.tsx`, `app/page.tsx` și stilurile.
-- [ ] `T005` Rulează `npm test`, `npm run lint` și `npm run build` și verifică starea Git.
+- [x] `T001` IniÈ›ializare proiect `tema/`, Vitest È™i `AGENTS.md`.
+- [x] `T002` Scrie teste Vitest Ã®n `lib/cheltuieli.test.ts` pentru conversie bani, Ã®mpÄƒrÈ›ire cu rest, solduri È™i transferuri (AC1â€“AC8).
+- [x] `T003` ImplementeazÄƒ funcÈ›iile pure Ã®n `lib/cheltuieli.ts` È™i ruleazÄƒ `npm test`.
+- [x] `T004` ImplementeazÄƒ interfaÈ›a Ã®n `app/components/CheltuieliApp.tsx`, `app/page.tsx` È™i stilurile.
+- [ ] `T005` RuleazÄƒ `npm test`, `npm run lint` È™i `npm run build` È™i verificÄƒ starea Git.
