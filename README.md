@@ -11,7 +11,7 @@ Agent folosit: Antigravity CLI (`agy`) + editare asistată direct · Model: mode
 ## Varianta B – spec-driven (folderul `spec/`)
 - AGENTS.md, specs/001-todo/spec.md, plan.md, tasks.md
 - Timp total: ~180 minute (3 ore)
-- Commit-uri: 23
+- Commit-uri: 24
 
 ## Comparația
 | | Varianta A | Varianta B |
