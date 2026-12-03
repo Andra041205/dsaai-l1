@@ -1,252 +1,253 @@
-# Task-uri de implementare: Aplicație To-Do (`001-todo`)
+﻿# Task-uri de implementare: AplicaÈ›ie To-Do (`001-todo`)
 
-Acest document împarte [plan.md](file:///C:/Users/Andra/DSAAI/dsaai-l1/spec/specs/001-todo/plan.md) în task-uri executabile de **5–15 minute**, în ordine **TDD (testele înaintea implementării)** pentru întreg modulul de domeniu `lib/sarcini.ts`, urmate de componentele UI React/Next.js, stilizare, verificare UI și poarta finală de validare (`npm test`, `npm run lint`, `npm run build`).
+Acest document Ã®mparte [plan.md](file:///C:/Users/Andra/DSAAI/dsaai-l1/spec/specs/001-todo/plan.md) Ã®n task-uri executabile de **5â€“15 minute**, Ã®n ordine **TDD (testele Ã®naintea implementÄƒrii)** pentru Ã®ntreg modulul de domeniu `lib/sarcini.ts`, urmate de componentele UI React/Next.js, stilizare, verificare UI È™i poarta finalÄƒ de validare (`npm test`, `npm run lint`, `npm run build`).
 
-> **Convenție TDD**: Pentru `T001`–`T010`, fiecare pas **Red** adaugă testele în `lib/sarcini.test.ts` și verifică eșecul așteptat înainte de implementare; pasul **Green** imediat următor implementează funcțiile corespunzătoare în `lib/sarcini.ts` până când testele trec.
+> **ConvenÈ›ie TDD**: Pentru `T001`â€“`T010`, fiecare pas **Red** adaugÄƒ testele Ã®n `lib/sarcini.test.ts` È™i verificÄƒ eÈ™ecul aÈ™teptat Ã®nainte de implementare; pasul **Green** imediat urmÄƒtor implementeazÄƒ funcÈ›iile corespunzÄƒtoare Ã®n `lib/sarcini.ts` pÃ¢nÄƒ cÃ¢nd testele trec.
 
 ---
 
 ## Rezumat rapid
 
-| Fază | Task-uri | Durată estimată |
+| FazÄƒ | Task-uri | DuratÄƒ estimatÄƒ |
 | --- | --- | --- |
-| 1. Date locale, stare „depășită” și validări (TDD) | `T001` – `T004` | ~40 min |
-| 2. Sortare, filtrare și tranziții CRUD (TDD) | `T005` – `T008` | ~45 min |
-| 3. Parsare defensivă și persistență `localStorage` (TDD) | `T009` – `T010` | ~25 min |
-| 4. Componente UI, shell Server Component și CSS | `T011` – `T015` | ~60 min |
-| 5. Verificare UI în browser și poarta finală automată | `T016` – `T017` | ~20 min |
+| 1. Date locale, stare â€ždepÄƒÈ™itÄƒâ€ È™i validÄƒri (TDD) | `T001` â€“ `T004` | ~40 min |
+| 2. Sortare, filtrare È™i tranziÈ›ii CRUD (TDD) | `T005` â€“ `T008` | ~45 min |
+| 3. Parsare defensivÄƒ È™i persistenÈ›Äƒ `localStorage` (TDD) | `T009` â€“ `T010` | ~25 min |
+| 4. Componente UI, shell Server Component È™i CSS | `T011` â€“ `T015` | ~60 min |
+| 5. Verificare UI Ã®n browser È™i poarta finalÄƒ automatÄƒ | `T016` â€“ `T017` | ~20 min |
 
 ---
 
-## Faza 1: Date locale, stare „depășită” și validări (TDD)
+## Faza 1: Date locale, stare â€ždepÄƒÈ™itÄƒâ€ È™i validÄƒri (TDD)
 
-### [x] `T001` — [Red] Teste unitare pentru date calendaristice locale și stare „depășită”
-- **Durată estimată**: 10 min
-- **Fișiere atinse**: `lib/sarcini.test.ts` *(nou)*
-- **AC-uri / Cazuri limită acoperite**: `AC14`, `AC16`, `Edge 4.1`, `Edge 4.2`
+### [x] `T001` â€” [Red] Teste unitare pentru date calendaristice locale È™i stare â€ždepÄƒÈ™itÄƒâ€
+- **DuratÄƒ estimatÄƒ**: 10 min
+- **FiÈ™iere atinse**: `lib/sarcini.test.ts` *(nou)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC14`, `AC16`, `Edge 4.1`, `Edge 4.2`
 - **Descriere**:
-  - Creează fișierul `lib/sarcini.test.ts` (rulând în `vitest`, `environment: "node"`).
-  - Adaugă suita de teste pentru:
-    - `getLocalTodayYmd`: formatare `YYYY-MM-DD` în fusul orar local la `23:59:59` și `00:00:00` (fără decalaj UTC).
-    - `isValidCalendarDateYmd`: acceptă date valide (`"2026-12-01"`, `"2024-02-29"`), respinge formate invalide (`"01-12-2026"`, `"2026/12/01"`, `""`) și date calendaristice inexistente (`"2026-02-30"`, `"2026-04-31"`).
-    - `isSarcinaDepasita`: `true` doar pentru `completed: false` cu `termen < todayYmd`; `false` pentru `termen === todayYmd` (`4.1`), `termen > todayYmd`, `termen: null` și `completed: true` cu termen în trecut (`AC16`).
-    - `msPanaLaMiezulNoptiiLocal`: returnează un interval pozitiv până la următorul `00:00:00.050` local.
-- **Cum se verifică**:
-  - Rulează `npm test` (sau `npx vitest run lib/sarcini.test.ts`).
-  - **Rezultat așteptat (Red)**: testele eșuează deoarece `lib/sarcini.ts` nu există încă.
+  - CreeazÄƒ fiÈ™ierul `lib/sarcini.test.ts` (rulÃ¢nd Ã®n `vitest`, `environment: "node"`).
+  - AdaugÄƒ suita de teste pentru:
+    - `getLocalTodayYmd`: formatare `YYYY-MM-DD` Ã®n fusul orar local la `23:59:59` È™i `00:00:00` (fÄƒrÄƒ decalaj UTC).
+    - `isValidCalendarDateYmd`: acceptÄƒ date valide (`"2026-12-01"`, `"2024-02-29"`), respinge formate invalide (`"01-12-2026"`, `"2026/12/01"`, `""`) È™i date calendaristice inexistente (`"2026-02-30"`, `"2026-04-31"`).
+    - `isSarcinaDepasita`: `true` doar pentru `completed: false` cu `termen < todayYmd`; `false` pentru `termen === todayYmd` (`4.1`), `termen > todayYmd`, `termen: null` È™i `completed: true` cu termen Ã®n trecut (`AC16`).
+    - `msPanaLaMiezulNoptiiLocal`: returneazÄƒ un interval pozitiv pÃ¢nÄƒ la urmÄƒtorul `00:00:00.050` local.
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npm test` (sau `npx vitest run lib/sarcini.test.ts`).
+  - **Rezultat aÈ™teptat (Red)**: testele eÈ™ueazÄƒ deoarece `lib/sarcini.ts` nu existÄƒ Ã®ncÄƒ.
 
-### [x] `T002` — [Green] Tipuri publice, constante și funcții pentru date locale și stare „depășită”
-- **Durată estimată**: 10 min
-- **Fișiere atinse**: `lib/sarcini.ts` *(nou)*
-- **AC-uri / Cazuri limită acoperite**: `AC14`, `AC16`, `Edge 4.1`, `Edge 4.2`
+### [x] `T002` â€” [Green] Tipuri publice, constante È™i funcÈ›ii pentru date locale È™i stare â€ždepÄƒÈ™itÄƒâ€
+- **DuratÄƒ estimatÄƒ**: 10 min
+- **FiÈ™iere atinse**: `lib/sarcini.ts` *(nou)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC14`, `AC16`, `Edge 4.1`, `Edge 4.2`
 - **Descriere**:
-  - Definește în `lib/sarcini.ts` toate tipurile și constantele publice din plan (`Prioritate`, `FiltruSarcina`, `Sarcina`, `InputSarcina`, `RezultatValidareTitlu`, `RezultatValidareInput`, `RezultatMutatieLista`, `RezultatDeserializare`, `RezultatCitireStorage`, `RezultatScriereStorage`, `MAX_TITLU_LENGTH`, `PRIORITATE_IMPLICITA`, `STORAGE_KEY`).
-  - Implementează `getLocalTodayYmd`, `isValidCalendarDateYmd`, `isSarcinaDepasita` și `msPanaLaMiezulNoptiiLocal` folosind exclusiv componente locale (`getFullYear`, `getMonth`, `getDate`, `new Date(year, month - 1, day)`).
-- **Cum se verifică**:
-  - Rulează `npx vitest run lib/sarcini.test.ts` și `npx tsc --noEmit`.
-  - **Rezultat așteptat (Green)**: toate testele din `T001` trec și nu există erori TypeScript.
+  - DefineÈ™te Ã®n `lib/sarcini.ts` toate tipurile È™i constantele publice din plan (`Prioritate`, `FiltruSarcina`, `Sarcina`, `InputSarcina`, `RezultatValidareTitlu`, `RezultatValidareInput`, `RezultatMutatieLista`, `RezultatDeserializare`, `RezultatCitireStorage`, `RezultatScriereStorage`, `MAX_TITLU_LENGTH`, `PRIORITATE_IMPLICITA`, `STORAGE_KEY`).
+  - ImplementeazÄƒ `getLocalTodayYmd`, `isValidCalendarDateYmd`, `isSarcinaDepasita` È™i `msPanaLaMiezulNoptiiLocal` folosind exclusiv componente locale (`getFullYear`, `getMonth`, `getDate`, `new Date(year, month - 1, day)`).
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npx vitest run lib/sarcini.test.ts` È™i `npx tsc --noEmit`.
+  - **Rezultat aÈ™teptat (Green)**: toate testele din `T001` trec È™i nu existÄƒ erori TypeScript.
 
-### [x] `T003` — [Red] Teste unitare pentru validarea titlului și a inputului de sarcină
-- **Durată estimată**: 10 min
-- **Fișiere atinse**: `lib/sarcini.test.ts` *(modificat)*
-- **AC-uri / Cazuri limită acoperite**: `AC1`, `AC2`, `AC3`, `AC10`, `Edge 4.4`, `Edge 4.5`
+### [x] `T003` â€” [Red] Teste unitare pentru validarea titlului È™i a inputului de sarcinÄƒ
+- **DuratÄƒ estimatÄƒ**: 10 min
+- **FiÈ™iere atinse**: `lib/sarcini.test.ts` *(modificat)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC1`, `AC2`, `AC3`, `AC10`, `Edge 4.4`, `Edge 4.5`
 - **Descriere**:
-  - Adaugă teste în `lib/sarcini.test.ts` pentru:
-    - `valideazaTitlu`: respinge `""`, `"   "`, `"\t\n "` (`AC2`); acceptă `"a"` (1 caracter) și `"a".repeat(120)` (120 caractere, `AC3`, `4.5`); aplică `trim()` înainte de măsurare (`"  abc  "` -> `"abc"`); respinge `"a".repeat(121)`; păstrează intact HTML-ul potențial periculos (`"<script>alert(1)</script>"`, `"<img src=x onerror=alert(1)>"`) și verifică limita de 120 pe textul brut (`"<" + "a".repeat(118) + ">"` acceptat, `Edge 4.4`).
-    - `valideazaInputSarcina`: aplică `prioritate` implicită `"medie"` când lipsește (`AC1`), normalizează `termen` (`""` / `undefined` / `null` -> `null`), respinge prioritate necunoscută și termen calendaristic invalid (`"2026-02-30"`).
-- **Cum se verifică**:
-  - Rulează `npx vitest run lib/sarcini.test.ts`.
-  - **Rezultat așteptat (Red)**: noile teste eșuează (funcțiile lipsesc din `lib/sarcini.ts`).
+  - AdaugÄƒ teste Ã®n `lib/sarcini.test.ts` pentru:
+    - `valideazaTitlu`: respinge `""`, `"   "`, `"\t\n "` (`AC2`); acceptÄƒ `"a"` (1 caracter) È™i `"a".repeat(120)` (120 caractere, `AC3`, `4.5`); aplicÄƒ `trim()` Ã®nainte de mÄƒsurare (`"  abc  "` -> `"abc"`); respinge `"a".repeat(121)`; pÄƒstreazÄƒ intact HTML-ul potenÈ›ial periculos (`"<script>alert(1)</script>"`, `"<img src=x onerror=alert(1)>"`) È™i verificÄƒ limita de 120 pe textul brut (`"<" + "a".repeat(118) + ">"` acceptat, `Edge 4.4`).
+    - `valideazaInputSarcina`: aplicÄƒ `prioritate` implicitÄƒ `"medie"` cÃ¢nd lipseÈ™te (`AC1`), normalizeazÄƒ `termen` (`""` / `undefined` / `null` -> `null`), respinge prioritate necunoscutÄƒ È™i termen calendaristic invalid (`"2026-02-30"`).
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npx vitest run lib/sarcini.test.ts`.
+  - **Rezultat aÈ™teptat (Red)**: noile teste eÈ™ueazÄƒ (funcÈ›iile lipsesc din `lib/sarcini.ts`).
 
-### [x] `T004` — [Green] Implementare `valideazaTitlu` și `valideazaInputSarcina`
-- **Durată estimată**: 10 min
-- **Fișiere atinse**: `lib/sarcini.ts` *(modificat)*
-- **AC-uri / Cazuri limită acoperite**: `AC1`, `AC2`, `AC3`, `AC10`, `Edge 4.4`, `Edge 4.5`
+### [x] `T004` â€” [Green] Implementare `valideazaTitlu` È™i `valideazaInputSarcina`
+- **DuratÄƒ estimatÄƒ**: 10 min
+- **FiÈ™iere atinse**: `lib/sarcini.ts` *(modificat)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC1`, `AC2`, `AC3`, `AC10`, `Edge 4.4`, `Edge 4.5`
 - **Descriere**:
-  - Implementează `valideazaTitlu(rawTitlu)` cu `trim()`, verificări de titlu nevid și lungime `<= MAX_TITLU_LENGTH` (120) pe text brut, cu mesaje clare de eroare în română.
-  - Implementează `valideazaInputSarcina(input)` cu validare/normalizare pentru `titlu`, `prioritate` (implicit `PRIORITATE_IMPLICITA = "medie"`) și `termen` (normalizat la `null` sau validat cu `isValidCalendarDateYmd`).
-- **Cum se verifică**:
-  - Rulează `npx vitest run lib/sarcini.test.ts` și `npx tsc --noEmit`.
-  - **Rezultat așteptat (Green)**: toate testele de date, stare „depășită” și validare trec.
+  - ImplementeazÄƒ `valideazaTitlu(rawTitlu)` cu `trim()`, verificÄƒri de titlu nevid È™i lungime `<= MAX_TITLU_LENGTH` (120) pe text brut, cu mesaje clare de eroare Ã®n romÃ¢nÄƒ.
+  - ImplementeazÄƒ `valideazaInputSarcina(input)` cu validare/normalizare pentru `titlu`, `prioritate` (implicit `PRIORITATE_IMPLICITA = "medie"`) È™i `termen` (normalizat la `null` sau validat cu `isValidCalendarDateYmd`).
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npx vitest run lib/sarcini.test.ts` È™i `npx tsc --noEmit`.
+  - **Rezultat aÈ™teptat (Green)**: toate testele de date, stare â€ždepÄƒÈ™itÄƒâ€ È™i validare trec.
 
 ---
 
-## Faza 2: Sortare, filtrare și tranziții CRUD (TDD)
+## Faza 2: Sortare, filtrare È™i tranziÈ›ii CRUD (TDD)
 
-### [x] `T005` — [Red] Teste unitare pentru sortare deterministă, filtrare și contoare
-- **Durată estimată**: 10 min
-- **Fișiere atinse**: `lib/sarcini.test.ts` *(modificat)*
-- **AC-uri / Cazuri limită acoperite**: `AC5`, `AC17`, `AC18`, `AC19`, `Edge 4.1`, `Edge 4.5`
+### [x] `T005` â€” [Red] Teste unitare pentru sortare deterministÄƒ, filtrare È™i contoare
+- **DuratÄƒ estimatÄƒ**: 10 min
+- **FiÈ™iere atinse**: `lib/sarcini.test.ts` *(modificat)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC5`, `AC17`, `AC18`, `AC19`, `Edge 4.1`, `Edge 4.5`
 - **Descriere**:
-  - Adaugă teste în `lib/sarcini.test.ts` pentru:
-    - `comparaSarcini` și `sorteazaSarcini`: nefinalizate înaintea finalizatelor; termen crescător (`YYYY-MM-DD`) cu `termen: null` la final în cadrul fiecărui grup de finalizare; termenul de azi între cele trecute și cele viitoare/fără termen (`4.1`); la același termen `mare > medie > mică`; departajare deterministă pe `createdAt` crescător, apoi `id` crescător (`4.5`); non-mutarea array-ului original.
-    - `filtreazaSarcini`: `"toate"`, `"active"` (include nefinalizate cu termen trecut/azi/viitor/fără termen), `"finalizate"`, `"depasite"` (doar nefinalizate cu `termen < todayYmd`), păstrând ordinea `AC5` și întorcând `[]` fără erori pe listă goală sau fără potriviri (`AC19`).
+  - AdaugÄƒ teste Ã®n `lib/sarcini.test.ts` pentru:
+    - `comparaSarcini` È™i `sorteazaSarcini`: nefinalizate Ã®naintea finalizatelor; termen crescÄƒtor (`YYYY-MM-DD`) cu `termen: null` la final Ã®n cadrul fiecÄƒrui grup de finalizare; termenul de azi Ã®ntre cele trecute È™i cele viitoare/fÄƒrÄƒ termen (`4.1`); la acelaÈ™i termen `mare > medie > micÄƒ`; departajare deterministÄƒ pe `createdAt` crescÄƒtor, apoi `id` crescÄƒtor (`4.5`); non-mutarea array-ului original.
+    - `filtreazaSarcini`: `"toate"`, `"active"` (include nefinalizate cu termen trecut/azi/viitor/fÄƒrÄƒ termen), `"finalizate"`, `"depasite"` (doar nefinalizate cu `termen < todayYmd`), pÄƒstrÃ¢nd ordinea `AC5` È™i Ã®ntorcÃ¢nd `[]` fÄƒrÄƒ erori pe listÄƒ goalÄƒ sau fÄƒrÄƒ potriviri (`AC19`).
     - `numaraSarciniPeFiltre`: contoare exacte pentru toate cele 4 filtre.
-- **Cum se verifică**:
-  - Rulează `npx vitest run lib/sarcini.test.ts`.
-  - **Rezultat așteptat (Red)**: noile teste de sortare și filtrare eșuează.
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npx vitest run lib/sarcini.test.ts`.
+  - **Rezultat aÈ™teptat (Red)**: noile teste de sortare È™i filtrare eÈ™ueazÄƒ.
 
-### [x] `T006` — [Green] Implementare sortare, filtrare și contoare
-- **Durată estimată**: 10 min
-- **Fișiere atinse**: `lib/sarcini.ts` *(modificat)*
-- **AC-uri / Cazuri limită acoperite**: `AC5`, `AC17`, `AC18`, `AC19`, `Edge 4.1`, `Edge 4.5`
+### [x] `T006` â€” [Green] Implementare sortare, filtrare È™i contoare
+- **DuratÄƒ estimatÄƒ**: 10 min
+- **FiÈ™iere atinse**: `lib/sarcini.ts` *(modificat)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC5`, `AC17`, `AC18`, `AC19`, `Edge 4.1`, `Edge 4.5`
 - **Descriere**:
-  - Implementează `comparaSarcini`, `sorteazaSarcini`, `filtreazaSarcini` și `numaraSarciniPeFiltre` în `lib/sarcini.ts` conform regulilor din plan.
-- **Cum se verifică**:
-  - Rulează `npx vitest run lib/sarcini.test.ts` și `npx tsc --noEmit`.
-  - **Rezultat așteptat (Green)**: toate testele de sortare și filtrare trec.
+  - ImplementeazÄƒ `comparaSarcini`, `sorteazaSarcini`, `filtreazaSarcini` È™i `numaraSarciniPeFiltre` Ã®n `lib/sarcini.ts` conform regulilor din plan.
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npx vitest run lib/sarcini.test.ts` È™i `npx tsc --noEmit`.
+  - **Rezultat aÈ™teptat (Green)**: toate testele de sortare È™i filtrare trec.
 
-### `T007` — [Red] Teste unitare pentru tranzițiile CRUD imutabile și resortare automată
-- **Durată estimată**: 10 min
-- **Fișiere atinse**: `lib/sarcini.test.ts` *(modificat)*
-- **AC-uri / Cazuri limită acoperite**: `AC2`, `AC3`, `AC4`, `AC6`, `AC7`, `AC8`, `AC9`, `AC10`, `AC11`, `AC13`, `Edge 4.5`
+### `T007` â€” [Red] Teste unitare pentru tranziÈ›iile CRUD imutabile È™i resortare automatÄƒ
+- **DuratÄƒ estimatÄƒ**: 10 min
+- **FiÈ™iere atinse**: `lib/sarcini.test.ts` *(modificat)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC2`, `AC3`, `AC4`, `AC6`, `AC7`, `AC8`, `AC9`, `AC10`, `AC11`, `AC13`, `Edge 4.5`
 - **Descriere**:
-  - Adaugă teste în `lib/sarcini.test.ts` pentru:
-    - `adaugaSarcina`: creează cu `completed: false`, poziționează sortat (`AC4`, `AC6`), respinge titlu invalid fără a modifica lista inițială (`AC2`, `AC3`).
-    - `comutaFinalizareSarcina`: comută `false -> true` mutând sarcina la finalizate (`AC7`), apoi `true -> false` readucând-o la poziția sortată și reactivând `isSarcinaDepasita` dacă termenul este în trecut (`AC8`).
-    - `editeazaSarcina`: modifică titlu, prioritate, adaugă termen (`null -> YYYY-MM-DD`) și șterge termen (`YYYY-MM-DD -> null`), resortează lista și recalculează `isSarcinaDepasita` (`AC9`, `AC10`); respinge titlu invalid păstrând lista originală intactă (`AC10`, `AC11`).
-    - `stergeSarcina`: elimină exclusiv sarcina țintă imutabil (`AC13`), plus scenariu de tranziție a unei sarcini aflate în filtru restrâns (`"active"` -> finalizată, `"depasite"` -> termen viitor dispare din filtru, `Edge 4.5`).
-- **Cum se verifică**:
-  - Rulează `npx vitest run lib/sarcini.test.ts`.
-  - **Rezultat așteptat (Red)**: noile teste CRUD eșuează.
+  - AdaugÄƒ teste Ã®n `lib/sarcini.test.ts` pentru:
+    - `adaugaSarcina`: creeazÄƒ cu `completed: false`, poziÈ›ioneazÄƒ sortat (`AC4`, `AC6`), respinge titlu invalid fÄƒrÄƒ a modifica lista iniÈ›ialÄƒ (`AC2`, `AC3`).
+    - `comutaFinalizareSarcina`: comutÄƒ `false -> true` mutÃ¢nd sarcina la finalizate (`AC7`), apoi `true -> false` readucÃ¢nd-o la poziÈ›ia sortatÄƒ È™i reactivÃ¢nd `isSarcinaDepasita` dacÄƒ termenul este Ã®n trecut (`AC8`).
+    - `editeazaSarcina`: modificÄƒ titlu, prioritate, adaugÄƒ termen (`null -> YYYY-MM-DD`) È™i È™terge termen (`YYYY-MM-DD -> null`), resorteazÄƒ lista È™i recalculeazÄƒ `isSarcinaDepasita` (`AC9`, `AC10`); respinge titlu invalid pÄƒstrÃ¢nd lista originalÄƒ intactÄƒ (`AC10`, `AC11`).
+    - `stergeSarcina`: eliminÄƒ exclusiv sarcina È›intÄƒ imutabil (`AC13`), plus scenariu de tranziÈ›ie a unei sarcini aflate Ã®n filtru restrÃ¢ns (`"active"` -> finalizatÄƒ, `"depasite"` -> termen viitor dispare din filtru, `Edge 4.5`).
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npx vitest run lib/sarcini.test.ts`.
+  - **Rezultat aÈ™teptat (Red)**: noile teste CRUD eÈ™ueazÄƒ.
 
-### `T008` — [Green] Implementare `adaugaSarcina`, `comutaFinalizareSarcina`, `editeazaSarcina`, `stergeSarcina`
-- **Durată estimată**: 15 min
-- **Fișiere atinse**: `lib/sarcini.ts` *(modificat)*
-- **AC-uri / Cazuri limită acoperite**: `AC4`, `AC6`, `AC7`, `AC8`, `AC9`, `AC10`, `AC13`, `Edge 4.5`
+### `T008` â€” [Green] Implementare `adaugaSarcina`, `comutaFinalizareSarcina`, `editeazaSarcina`, `stergeSarcina`
+- **DuratÄƒ estimatÄƒ**: 15 min
+- **FiÈ™iere atinse**: `lib/sarcini.ts` *(modificat)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC4`, `AC6`, `AC7`, `AC8`, `AC9`, `AC10`, `AC13`, `Edge 4.5`
 - **Descriere**:
-  - Implementează toate cele 4 tranziții CRUD imutabile în `lib/sarcini.ts`, cu injectare opțională `deps?: { id?: string; now?: number }` la `adaugaSarcina` pentru testabilitate deterministă și resortare automată prin `sorteazaSarcini`.
-- **Cum se verifică**:
-  - Rulează `npx vitest run lib/sarcini.test.ts` și `npx tsc --noEmit`.
-  - **Rezultat așteptat (Green)**: toate testele pentru Faza 1 și Faza 2 trec.
+  - ImplementeazÄƒ toate cele 4 tranziÈ›ii CRUD imutabile Ã®n `lib/sarcini.ts`, cu injectare opÈ›ionalÄƒ `deps?: { id?: string; now?: number }` la `adaugaSarcina` pentru testabilitate deterministÄƒ È™i resortare automatÄƒ prin `sorteazaSarcini`.
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npx vitest run lib/sarcini.test.ts` È™i `npx tsc --noEmit`.
+  - **Rezultat aÈ™teptat (Green)**: toate testele pentru Faza 1 È™i Faza 2 trec.
 
 ---
 
-## Faza 3: Parsare defensivă și persistență `localStorage` (TDD)
+## Faza 3: Parsare defensivÄƒ È™i persistenÈ›Äƒ `localStorage` (TDD)
 
-### `T009` — [Red] Teste unitare pentru deserializare defensivă și adaptoare `localStorage`
-- **Durată estimată**: 10 min
-- **Fișiere atinse**: `lib/sarcini.test.ts` *(modificat)*
-- **AC-uri / Cazuri limită acoperite**: `AC20`, `AC21`, `Edge 4.3`
+### `T009` â€” [Red] Teste unitare pentru deserializare defensivÄƒ È™i adaptoare `localStorage`
+- **DuratÄƒ estimatÄƒ**: 10 min
+- **FiÈ™iere atinse**: `lib/sarcini.test.ts` *(modificat)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC20`, `AC21`, `Edge 4.3`
 - **Descriere**:
-  - Adaugă teste în `lib/sarcini.test.ts` folosind un mock simplu pentru `Pick<Storage, "getItem" | "setItem">`:
-    - `parseazaSarcina`: validează câmpurile (`id` string nevid, `titlu` valid `1..120`, `prioritate` validă, `termen` `null` sau dată validă, `completed` boolean strict); întoarce `null` pentru valori invalide (`completed: "true"`, `termen: "2026-02-30"`, `prioritate: "urgentă"`, `titlu: ""` sau `> 120`).
-    - `deserializaSarcini`: tratează `null`, JSON corupt (`"{bad"`), rădăcină non-array (`{}`, `123`, `"x"`, `null` -> `eroareRadacina: true`, `sarcini: []`), array mixt cu elemente valide + invalide (`corupteIgnorate > 0`, păstrează doar cele valide și le sortează conform `AC5`, `AC21`).
-    - `citesteSarciniDinStorage` & `salveazaSarciniInStorage`: verifică citirea/scrierea normală (`AC20`, `AC21`), precum și reziliența fără excepții când `storage === null` sau când `getItem`/`setItem` aruncă `SecurityError` / `QuotaExceededError` (`storageIndisponibil: true`, `ok: false`).
-- **Cum se verifică**:
-  - Rulează `npx vitest run lib/sarcini.test.ts`.
-  - **Rezultat așteptat (Red)**: noile teste de deserializare și storage eșuează.
+  - AdaugÄƒ teste Ã®n `lib/sarcini.test.ts` folosind un mock simplu pentru `Pick<Storage, "getItem" | "setItem">`:
+    - `parseazaSarcina`: valideazÄƒ cÃ¢mpurile (`id` string nevid, `titlu` valid `1..120`, `prioritate` validÄƒ, `termen` `null` sau datÄƒ validÄƒ, `completed` boolean strict); Ã®ntoarce `null` pentru valori invalide (`completed: "true"`, `termen: "2026-02-30"`, `prioritate: "urgentÄƒ"`, `titlu: ""` sau `> 120`).
+    - `deserializaSarcini`: trateazÄƒ `null`, JSON corupt (`"{bad"`), rÄƒdÄƒcinÄƒ non-array (`{}`, `123`, `"x"`, `null` -> `eroareRadacina: true`, `sarcini: []`), array mixt cu elemente valide + invalide (`corupteIgnorate > 0`, pÄƒstreazÄƒ doar cele valide È™i le sorteazÄƒ conform `AC5`, `AC21`).
+    - `citesteSarciniDinStorage` & `salveazaSarciniInStorage`: verificÄƒ citirea/scrierea normalÄƒ (`AC20`, `AC21`), precum È™i rezilienÈ›a fÄƒrÄƒ excepÈ›ii cÃ¢nd `storage === null` sau cÃ¢nd `getItem`/`setItem` aruncÄƒ `SecurityError` / `QuotaExceededError` (`storageIndisponibil: true`, `ok: false`).
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npx vitest run lib/sarcini.test.ts`.
+  - **Rezultat aÈ™teptat (Red)**: noile teste de deserializare È™i storage eÈ™ueazÄƒ.
 
-### `T010` — [Green] Implementare parsare defensivă și adaptoare `localStorage`
-- **Durată estimată**: 15 min
-- **Fișiere atinse**: `lib/sarcini.ts` *(modificat)*
-- **AC-uri / Cazuri limită acoperite**: `AC20`, `AC21`, `Edge 4.3`
+### `T010` â€” [Green] Implementare parsare defensivÄƒ È™i adaptoare `localStorage`
+- **DuratÄƒ estimatÄƒ**: 15 min
+- **FiÈ™iere atinse**: `lib/sarcini.ts` *(modificat)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC20`, `AC21`, `Edge 4.3`
 - **Descriere**:
-  - Implementează `parseazaSarcina`, `deserializaSarcini`, `citesteSarciniDinStorage` și `salveazaSarciniInStorage` în `lib/sarcini.ts`, cu blocuri `try/catch` în jurul `JSON.parse`, `storage.getItem` și `storage.setItem`, fără a arunca excepții neprinse.
-- **Cum se verifică**:
-  - Rulează `npm test` și `npx tsc --noEmit`.
-  - **Rezultat așteptat (Green)**: întreaga suită `lib/sarcini.test.ts` trece integral fără avertismente de tip.
+  - ImplementeazÄƒ `parseazaSarcina`, `deserializaSarcini`, `citesteSarciniDinStorage` È™i `salveazaSarciniInStorage` Ã®n `lib/sarcini.ts`, cu blocuri `try/catch` Ã®n jurul `JSON.parse`, `storage.getItem` È™i `storage.setItem`, fÄƒrÄƒ a arunca excepÈ›ii neprinse.
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npm test` È™i `npx tsc --noEmit`.
+  - **Rezultat aÈ™teptat (Green)**: Ã®ntreaga suitÄƒ `lib/sarcini.test.ts` trece integral fÄƒrÄƒ avertismente de tip.
 
 ---
 
-## Faza 4: Componente UI, shell Server Component și stilizare
+## Faza 4: Componente UI, shell Server Component È™i stilizare
 
-### `T011` — Implementare componentă rând sarcină (`TodoItem.tsx`)
-- **Durată estimată**: 15 min
-- **Fișiere atinse**: `app/components/TodoItem.tsx` *(nou)*
-- **AC-uri / Cazuri limită acoperite**: `AC7`, `AC8`, `AC9`, `AC10`, `AC11`, `AC12`, `AC13`, `AC15`, `AC16`, `Edge 4.4`, `Edge 4.5`
+### `T011` â€” Implementare componentÄƒ rÃ¢nd sarcinÄƒ (`TodoItem.tsx`)
+- **DuratÄƒ estimatÄƒ**: 15 min
+- **FiÈ™iere atinse**: `app/components/TodoItem.tsx` *(nou)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC7`, `AC8`, `AC9`, `AC10`, `AC11`, `AC12`, `AC13`, `AC15`, `AC16`, `Edge 4.4`, `Edge 4.5`
 - **Descriere**:
-  - Implementează `TodoItem` cu cele 3 stări ale rândului:
-    - **Vizualizare**: checkbox accesibil (`aria-label`), titlu randat exclusiv ca text simplu JSX (`{sarcina.titlu}`, fără `dangerouslySetInnerHTML`), etichetă prioritate, termen formatat, badge textual explicit „Depășită” (doar când `isDepasita === true`) și butoane „Editează” / „Șterge”.
-    - **Editare inline** (`isEditing`): input titlu, selector prioritate (`mică`, `medie`, `mare`), input dată (`type="date"` + posibilitate golire termen), validare prin `valideazaInputSarcina` cu eroare inline `role="alert"` (`AC10`), butoane „Salvează” și „Anulează” (`AC11`).
-    - **Confirmare ștergere inline** (`isDeleting`): mesaj clar în DOM cu butoane explicite „Confirmă ștergerea” și „Anulează” (`AC12`, `AC13`), fără `window.confirm` sau `window.alert`.
-- **Cum se verifică**:
-  - Rulează `npx tsc --noEmit`.
-  - Verifică prin căutare în `app/components/TodoItem.tsx` că nu există `window.confirm`, `window.alert`, `dangerouslySetInnerHTML` sau `innerHTML`.
+  - ImplementeazÄƒ `TodoItem` cu cele 3 stÄƒri ale rÃ¢ndului:
+    - **Vizualizare**: checkbox accesibil (`aria-label`), titlu randat exclusiv ca text simplu JSX (`{sarcina.titlu}`, fÄƒrÄƒ `dangerouslySetInnerHTML`), etichetÄƒ prioritate, termen formatat, badge textual explicit â€žDepÄƒÈ™itÄƒâ€ (doar cÃ¢nd `isDepasita === true`) È™i butoane â€žEditeazÄƒâ€ / â€žÈ˜tergeâ€.
+    - **Editare inline** (`isEditing`): input titlu, selector prioritate (`micÄƒ`, `medie`, `mare`), input datÄƒ (`type="date"` + posibilitate golire termen), validare prin `valideazaInputSarcina` cu eroare inline `role="alert"` (`AC10`), butoane â€žSalveazÄƒâ€ È™i â€žAnuleazÄƒâ€ (`AC11`).
+    - **Confirmare È™tergere inline** (`isDeleting`): mesaj clar Ã®n DOM cu butoane explicite â€žConfirmÄƒ È™tergereaâ€ È™i â€žAnuleazÄƒâ€ (`AC12`, `AC13`), fÄƒrÄƒ `window.confirm` sau `window.alert`.
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npx tsc --noEmit`.
+  - VerificÄƒ prin cÄƒutare Ã®n `app/components/TodoItem.tsx` cÄƒ nu existÄƒ `window.confirm`, `window.alert`, `dangerouslySetInnerHTML` sau `innerHTML`.
 
-### `T012` — Implementare `TodoApp.tsx` (partea 1): hidratare sigură, timer `00:00` și formular de creare
-- **Durată estimată**: 10 min
-- **Fișiere atinse**: `app/components/TodoApp.tsx` *(nou)*
-- **AC-uri / Cazuri limită acoperite**: `AC1`, `AC2`, `AC3`, `AC4`, `AC20`, `AC21`, `Edge 4.2`, `Edge 4.3`, `Edge 4.4`
+### `T012` â€” Implementare `TodoApp.tsx` (partea 1): hidratare sigurÄƒ, timer `00:00` È™i formular de creare
+- **DuratÄƒ estimatÄƒ**: 10 min
+- **FiÈ™iere atinse**: `app/components/TodoApp.tsx` *(nou)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC1`, `AC2`, `AC3`, `AC4`, `AC20`, `AC21`, `Edge 4.2`, `Edge 4.3`, `Edge 4.4`
 - **Descriere**:
-  - Creează `app/components/TodoApp.tsx` cu directiva `'use client'` în prima linie.
-  - Initializează starea determinist pe server și la prima hidratare (`sarcini = []`, `todayYmd = null`, `hydrated = false`, `filtru = "toate"`), pentru a preveni orice *hydration mismatch* cu `cacheComponents: true`.
-  - Într-un `useEffect` la montare: calculează `getLocalTodayYmd()`, citește sarcinile via `citesteSarciniDinStorage(window.localStorage)`, setează `hydrated = true` și înregistrează avertismentele non-blocante (`corupteIgnorate`, `eroareRadacina`, `storageIndisponibil`).
-  - Într-un `useEffect` dedicat cu cleanup complet: programează `setTimeout` cu `msPanaLaMiezulNoptiiLocal()` și ascultă `visibilitychange` / `focus` pentru a actualiza `todayYmd` automat la trecerea orei `00:00:00` locale (`4.2`).
-  - Implementează formularul de adăugare (`AC1`–`AC4`): câmp titlu, `<select>` prioritate preselectat pe `"medie"`, `<input type="date">` opțional, eroare `role="alert"` pentru titlu gol / doar spații / `> 120` caractere, apel `adaugaSarcina` + `salveazaSarciniInStorage` și resetare formular la starea inițială la succes.
-- **Cum se verifică**:
-  - Rulează `npx tsc --noEmit`.
-  - Verifică în `app/components/TodoApp.tsx` că `localStorage`, `getLocalTodayYmd()`, `Date.now()` și `crypto.randomUUID()` nu sunt apelate în timpul randării inițiale (doar în `useEffect` sau handlere de evenimente).
+  - CreeazÄƒ `app/components/TodoApp.tsx` cu directiva `'use client'` Ã®n prima linie.
+  - InitializeazÄƒ starea determinist pe server È™i la prima hidratare (`sarcini = []`, `todayYmd = null`, `hydrated = false`, `filtru = "toate"`), pentru a preveni orice *hydration mismatch* cu `cacheComponents: true`.
+  - ÃŽntr-un `useEffect` la montare: calculeazÄƒ `getLocalTodayYmd()`, citeÈ™te sarcinile via `citesteSarciniDinStorage(window.localStorage)`, seteazÄƒ `hydrated = true` È™i Ã®nregistreazÄƒ avertismentele non-blocante (`corupteIgnorate`, `eroareRadacina`, `storageIndisponibil`).
+  - ÃŽntr-un `useEffect` dedicat cu cleanup complet: programeazÄƒ `setTimeout` cu `msPanaLaMiezulNoptiiLocal()` È™i ascultÄƒ `visibilitychange` / `focus` pentru a actualiza `todayYmd` automat la trecerea orei `00:00:00` locale (`4.2`).
+  - ImplementeazÄƒ formularul de adÄƒugare (`AC1`â€“`AC4`): cÃ¢mp titlu, `<select>` prioritate preselectat pe `"medie"`, `<input type="date">` opÈ›ional, eroare `role="alert"` pentru titlu gol / doar spaÈ›ii / `> 120` caractere, apel `adaugaSarcina` + `salveazaSarciniInStorage` È™i resetare formular la starea iniÈ›ialÄƒ la succes.
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npx tsc --noEmit`.
+  - VerificÄƒ Ã®n `app/components/TodoApp.tsx` cÄƒ `localStorage`, `getLocalTodayYmd()`, `Date.now()` È™i `crypto.randomUUID()` nu sunt apelate Ã®n timpul randÄƒrii iniÈ›iale (doar Ã®n `useEffect` sau handlere de evenimente).
 
-### `T013` — Implementare `TodoApp.tsx` (partea 2): filtre, stare goală, banner storage și coordonare `TodoItem`
-- **Durată estimată**: 10 min
-- **Fișiere atinse**: `app/components/TodoApp.tsx` *(modificat)*
-- **AC-uri / Cazuri limită acoperite**: `AC6`, `AC7`, `AC8`, `AC9`, `AC10`, `AC11`, `AC12`, `AC13`, `AC15`, `AC16`, `AC17`, `AC18`, `AC19`, `AC20`, `Edge 4.3`, `Edge 4.5`
+### `T013` â€” Implementare `TodoApp.tsx` (partea 2): filtre, stare goalÄƒ, banner storage È™i coordonare `TodoItem`
+- **DuratÄƒ estimatÄƒ**: 10 min
+- **FiÈ™iere atinse**: `app/components/TodoApp.tsx` *(modificat)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC6`, `AC7`, `AC8`, `AC9`, `AC10`, `AC11`, `AC12`, `AC13`, `AC15`, `AC16`, `AC17`, `AC18`, `AC19`, `AC20`, `Edge 4.3`, `Edge 4.5`
 - **Descriere**:
-  - Adaugă bara de 4 filtre mutual exclusive (`Toate`, `Active`, `Finalizate`, `Depășite`) cu `aria-pressed`, stil activ clar și contoare din `numaraSarciniPeFiltre`.
-  - Calculează `sarciniVizibile` prin `filtreazaSarcini` și afișează stări goale contextuale când `hydrated === true` și lista filtrată este goală (`AC19`).
-  - Centralizează `editingId: string | null` și `deletingId: string | null` mutual exclusive (pornirea editării/ștergerii pe o sarcină o închide pe oricare alta deschisă și curăță ID-ul dacă sarcina este ștearsă sau modificată, `Edge 4.5`).
-  - Conectează handlerele de toggle (`comutaFinalizareSarcina`), salvare editare (`editeazaSarcina`) și confirmare ștergere (`stergeSarcina`), persistând imediat fiecare mutație prin `salveazaSarciniInStorage` și afișând bannerul discret închizibil pentru erori/date corupte de `localStorage` (`Edge 4.3`).
-- **Cum se verifică**:
-  - Rulează `npx tsc --noEmit` și `npm run lint`.
-  - **Rezultat așteptat**: zero erori TypeScript și ESLint pe `TodoApp.tsx` și `TodoItem.tsx`.
+  - AdaugÄƒ bara de 4 filtre mutual exclusive (`Toate`, `Active`, `Finalizate`, `DepÄƒÈ™ite`) cu `aria-pressed`, stil activ clar È™i contoare din `numaraSarciniPeFiltre`.
+  - CalculeazÄƒ `sarciniVizibile` prin `filtreazaSarcini` È™i afiÈ™eazÄƒ stÄƒri goale contextuale cÃ¢nd `hydrated === true` È™i lista filtratÄƒ este goalÄƒ (`AC19`).
+  - CentralizeazÄƒ `editingId: string | null` È™i `deletingId: string | null` mutual exclusive (pornirea editÄƒrii/È™tergerii pe o sarcinÄƒ o Ã®nchide pe oricare alta deschisÄƒ È™i curÄƒÈ›Äƒ ID-ul dacÄƒ sarcina este È™tearsÄƒ sau modificatÄƒ, `Edge 4.5`).
+  - ConecteazÄƒ handlerele de toggle (`comutaFinalizareSarcina`), salvare editare (`editeazaSarcina`) È™i confirmare È™tergere (`stergeSarcina`), persistÃ¢nd imediat fiecare mutaÈ›ie prin `salveazaSarciniInStorage` È™i afiÈ™Ã¢nd bannerul discret Ã®nchizibil pentru erori/date corupte de `localStorage` (`Edge 4.3`).
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npx tsc --noEmit` È™i `npm run lint`.
+  - **Rezultat aÈ™teptat**: zero erori TypeScript È™i ESLint pe `TodoApp.tsx` È™i `TodoItem.tsx`.
 
-### `T014` — Actualizare shell Server Component (`app/page.tsx`) și metadata (`app/layout.tsx`)
-- **Durată estimată**: 10 min
-- **Fișiere atinse**: `app/page.tsx` *(modificat)*, `app/layout.tsx` *(modificat)*
-- **AC-uri / Cazuri limită acoperite**: Arhitectură `cacheComponents: true`, `AC17`, `AC21`
+### `T014` â€” Actualizare shell Server Component (`app/page.tsx`) È™i metadata (`app/layout.tsx`)
+- **DuratÄƒ estimatÄƒ**: 10 min
+- **FiÈ™iere atinse**: `app/page.tsx` *(modificat)*, `app/layout.tsx` *(modificat)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: ArhitecturÄƒ `cacheComponents: true`, `AC17`, `AC21`
 - **Descriere**:
-  - Actualizează `app/layout.tsx`: setează `lang="ro"` pe `<html>` și `metadata` (`title`, `description`) relevante pentru aplicația To-Do.
-  - Înlocuiește template-ul implicit din `app/page.tsx` cu un Server Component pur static (antet pagină + `<TodoApp />`), fără acces la `new Date()`, `Date.now()`, `crypto.randomUUID()` sau API-uri de browser, astfel încât prerenderarea PPR cu `cacheComponents: true` să reușească fără erori.
-- **Cum se verifică**:
-  - Rulează `npx tsc --noEmit` și `npm run lint`.
-  - Confirmă că `app/page.tsx` nu conține apeluri dinamice care blochează prerenderarea.
+  - ActualizeazÄƒ `app/layout.tsx`: seteazÄƒ `lang="ro"` pe `<html>` È™i `metadata` (`title`, `description`) relevante pentru aplicaÈ›ia To-Do.
+  - ÃŽnlocuieÈ™te template-ul implicit din `app/page.tsx` cu un Server Component pur static (antet paginÄƒ + `<TodoApp />`), fÄƒrÄƒ acces la `new Date()`, `Date.now()`, `crypto.randomUUID()` sau API-uri de browser, astfel Ã®ncÃ¢t prerenderarea PPR cu `cacheComponents: true` sÄƒ reuÈ™eascÄƒ fÄƒrÄƒ erori.
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npx tsc --noEmit` È™i `npm run lint`.
+  - ConfirmÄƒ cÄƒ `app/page.tsx` nu conÈ›ine apeluri dinamice care blocheazÄƒ prerenderarea.
 
-### `T015` — Stilizare accesibilă și responsive (`app/globals.css`, `app/page.module.css`)
-- **Durată estimată**: 15 min
-- **Fișiere atinse**: `app/globals.css` *(modificat)*, `app/page.module.css` *(modificat)*
-- **AC-uri / Cazuri limită acoperite**: `AC7`, `AC8`, `AC12`, `AC15`, `AC17`, `AC19`
+### `T015` â€” Stilizare accesibilÄƒ È™i responsive (`app/globals.css`, `app/page.module.css`)
+- **DuratÄƒ estimatÄƒ**: 15 min
+- **FiÈ™iere atinse**: `app/globals.css` *(modificat)*, `app/page.module.css` *(modificat)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC7`, `AC8`, `AC12`, `AC15`, `AC17`, `AC19`
 - **Descriere**:
-  - Actualizează `app/globals.css` cu variabile de temă curate, fonturi din layout, reset accesibil și stiluri de `:focus-visible`.
-  - Actualizează `app/page.module.css` pentru:
-    - layout centrat și responsive (desktop și mobil);
-    - formular de adăugare și mesaje de eroare vizibile;
-    - bara de filtre cu stare activă clară;
-    - diferențiere vizuală non-cromatică pentru sarcinile **depășite** (bordură laterală groasă/accentuată + badge textual „Depășită” cu icon/prefix distinct, `AC15`);
-    - stilizare specifică sarcinilor **finalizate** (text tăiat `line-through` + opacitate redusă, `AC7`, `AC8`);
-    - stiluri pentru modul editare inline, confirmarea ștergerii inline, bannerul de avertizare storage și starea goală (`AC19`).
-- **Cum se verifică**:
-  - Rulează `npm run lint` și `npm run build` (verifică și absența erorilor CSS Modules / Tailwind / Next build).
+  - ActualizeazÄƒ `app/globals.css` cu variabile de temÄƒ curate, fonturi din layout, reset accesibil È™i stiluri de `:focus-visible`.
+  - ActualizeazÄƒ `app/page.module.css` pentru:
+    - layout centrat È™i responsive (desktop È™i mobil);
+    - formular de adÄƒugare È™i mesaje de eroare vizibile;
+    - bara de filtre cu stare activÄƒ clarÄƒ;
+    - diferenÈ›iere vizualÄƒ non-cromaticÄƒ pentru sarcinile **depÄƒÈ™ite** (bordurÄƒ lateralÄƒ groasÄƒ/accentuatÄƒ + badge textual â€žDepÄƒÈ™itÄƒâ€ cu icon/prefix distinct, `AC15`);
+    - stilizare specificÄƒ sarcinilor **finalizate** (text tÄƒiat `line-through` + opacitate redusÄƒ, `AC7`, `AC8`);
+    - stiluri pentru modul editare inline, confirmarea È™tergerii inline, bannerul de avertizare storage È™i starea goalÄƒ (`AC19`).
+- **Cum se verificÄƒ**:
+  - RuleazÄƒ `npm run lint` È™i `npm run build` (verificÄƒ È™i absenÈ›a erorilor CSS Modules / Tailwind / Next build).
 
 ---
 
-## Faza 5: Verificare UI în browser și poarta finală automată
+## Faza 5: Verificare UI Ã®n browser È™i poarta finalÄƒ automatÄƒ
 
-### `T016` — Verificare interactivă în browser a AC-urilor de UI/DOM și a cazurilor limită
-- **Durată estimată**: 15 min
-- **Fișiere atinse**: *(fără modificări de cod — verificare pe aplicația pornită)*
-- **AC-uri / Cazuri limită acoperite**: `AC1`–`AC21`, `Edge 4.1`–`Edge 4.5` (componenta vizuală/DOM neacoperită de `vitest` în `environment: "node"`)
+### `T016` â€” Verificare interactivÄƒ Ã®n browser a AC-urilor de UI/DOM È™i a cazurilor limitÄƒ
+- **DuratÄƒ estimatÄƒ**: 15 min
+- **FiÈ™iere atinse**: *(fÄƒrÄƒ modificÄƒri de cod â€” verificare pe aplicaÈ›ia pornitÄƒ)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: `AC1`â€“`AC21`, `Edge 4.1`â€“`Edge 4.5` (componenta vizualÄƒ/DOM neacoperitÄƒ de `vitest` Ã®n `environment: "node"`)
 - **Descriere**:
-  - Pornește serverul local (`npm run dev`) și parcurge checklist-ul manual în browser:
-    1. **Hydration & UI inițial**: 0 erori/avertismente în consola browserului; filtrul `Toate` activ implicit (`AC17`); stare goală vizibilă (`AC19`).
-    2. **Adăugare & validare (`AC1`–`AC4`, `4.4`, `4.5`)**: submit gol / doar spații -> mesaj eroare; 121 caractere -> blocat; 120 caractere și titlu cu `<script>alert(1)</script>` -> salvat și afișat literal ca text simplu; formularul se resetează la gol / `medie` / fără termen.
-    3. **Sortare, depășite & termen azi (`AC5`, `AC6`, `AC14`–`AC16`, `4.1`)**: adaugă sarcini cu termen trecut, termen azi, termen viitor, fără termen și priorități diferite; verifică ordinea și că doar cea nefinalizată cu termen trecut are badge-ul „Depășită”.
-    4. **Toggle, editare, ștergere inline (`AC7`–`AC13`, `4.5`)**: bifează/debifează o sarcină; editează titlu/prioritate/termen + testează „Anulează”; deschide ștergerea pe sarcina B în timp ce editarea e deschisă pe sarcina A (confirmă că editarea A se închide și nu apare `window.confirm`); testează „Anulează” și „Confirmă ștergerea”.
-    5. **Filtre & persistență (`AC17`–`AC21`, `4.3`)**: verifică toate 4 filtrele; reîncarcă pagina (`F5`) și confirmă păstrarea sarcinilor; injectează în DevTools un JSON corupt / item invalid în `localStorage["todo.sarcini.v1"]`, reîncarcă și confirmă pornirea fără crash + bannerul discret.
-- **Cum se verifică**:
-  - Toate cele 5 scenarii trec în browser fără erori în Console și fără dialoguri native `confirm`/`alert`.
+  - PorneÈ™te serverul local (`npm run dev`) È™i parcurge checklist-ul manual Ã®n browser:
+    1. **Hydration & UI iniÈ›ial**: 0 erori/avertismente Ã®n consola browserului; filtrul `Toate` activ implicit (`AC17`); stare goalÄƒ vizibilÄƒ (`AC19`).
+    2. **AdÄƒugare & validare (`AC1`â€“`AC4`, `4.4`, `4.5`)**: submit gol / doar spaÈ›ii -> mesaj eroare; 121 caractere -> blocat; 120 caractere È™i titlu cu `<script>alert(1)</script>` -> salvat È™i afiÈ™at literal ca text simplu; formularul se reseteazÄƒ la gol / `medie` / fÄƒrÄƒ termen.
+    3. **Sortare, depÄƒÈ™ite & termen azi (`AC5`, `AC6`, `AC14`â€“`AC16`, `4.1`)**: adaugÄƒ sarcini cu termen trecut, termen azi, termen viitor, fÄƒrÄƒ termen È™i prioritÄƒÈ›i diferite; verificÄƒ ordinea È™i cÄƒ doar cea nefinalizatÄƒ cu termen trecut are badge-ul â€žDepÄƒÈ™itÄƒâ€.
+    4. **Toggle, editare, È™tergere inline (`AC7`â€“`AC13`, `4.5`)**: bifeazÄƒ/debifeazÄƒ o sarcinÄƒ; editeazÄƒ titlu/prioritate/termen + testeazÄƒ â€žAnuleazÄƒâ€; deschide È™tergerea pe sarcina B Ã®n timp ce editarea e deschisÄƒ pe sarcina A (confirmÄƒ cÄƒ editarea A se Ã®nchide È™i nu apare `window.confirm`); testeazÄƒ â€žAnuleazÄƒâ€ È™i â€žConfirmÄƒ È™tergereaâ€.
+    5. **Filtre & persistenÈ›Äƒ (`AC17`â€“`AC21`, `4.3`)**: verificÄƒ toate 4 filtrele; reÃ®ncarcÄƒ pagina (`F5`) È™i confirmÄƒ pÄƒstrarea sarcinilor; injecteazÄƒ Ã®n DevTools un JSON corupt / item invalid Ã®n `localStorage["todo.sarcini.v1"]`, reÃ®ncarcÄƒ È™i confirmÄƒ pornirea fÄƒrÄƒ crash + bannerul discret.
+- **Cum se verificÄƒ**:
+  - Toate cele 5 scenarii trec Ã®n browser fÄƒrÄƒ erori Ã®n Console È™i fÄƒrÄƒ dialoguri native `confirm`/`alert`.
 
-### `T017` — Validare finală automată (`npm test`, `npm run lint`, `npm run build`)
-- **Durată estimată**: 5 min
-- **Fișiere atinse**: *(verificare finală pe întreg proiectul)*
-- **AC-uri / Cazuri limită acoperite**: Validare completă `lib/sarcini.test.ts` + reguli ESLint + build de producție Next.js (`cacheComponents: true`)
+### `T017` â€” Validare finalÄƒ automatÄƒ (`npm test`, `npm run lint`, `npm run build`)
+- **DuratÄƒ estimatÄƒ**: 5 min
+- **FiÈ™iere atinse**: *(verificare finalÄƒ pe Ã®ntreg proiectul)*
+- **AC-uri / Cazuri limitÄƒ acoperite**: Validare completÄƒ `lib/sarcini.test.ts` + reguli ESLint + build de producÈ›ie Next.js (`cacheComponents: true`)
 - **Descriere**:
-  - Execută în ordine cele trei comenzi de validare ale proiectului după ultima modificare de cod:
+  - ExecutÄƒ Ã®n ordine cele trei comenzi de validare ale proiectului dupÄƒ ultima modificare de cod:
     1. `npm test`
     2. `npm run lint`
     3. `npm run build`
-- **Cum se verifică**:
-  - Toate cele trei comenzi se încheie cu cod de ieșire `0`:
+- **Cum se verificÄƒ**:
+  - Toate cele trei comenzi se Ã®ncheie cu cod de ieÈ™ire `0`:
     - `npm test`: toate testele din `lib/sarcini.test.ts` trec (`passed`, 0 `failed`, 0 `skipped`).
     - `npm run lint`: 0 erori ESLint.
-    - `npm run build`: build Next.js reușit, fără erori TypeScript sau avertismente/erori `cacheComponents` (`blocking-prerender-*`).
+    - `npm run build`: build Next.js reuÈ™it, fÄƒrÄƒ erori TypeScript sau avertismente/erori `cacheComponents` (`blocking-prerender-*`).
+

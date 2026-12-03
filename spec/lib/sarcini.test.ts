@@ -492,3 +492,112 @@ describe("sortare deterministă, filtrare și contoare", () => {
     });
   });
 });
+
+describe("CRUD imutabil si resortare automata (AC2-AC4, AC6-AC11, AC13, Edge 4.5)", () => {
+  const azi = "2026-12-03";
+
+  it("adaugaSarcina creeaza cu completed: false, pozitioneaza sortat si respinge titlu invalid fara mutatie (AC2-AC4, AC6)", () => {
+    const initiala: Sarcina[] = [
+      maSarcina({ id: "1", titlu: "Curs", prioritate: "mică", termen: "2026-12-05", createdAt: 10 }),
+      maSarcina({ id: "2", titlu: "Laborator", prioritate: "mare", termen: "2026-12-05", createdAt: 20 }),
+    ];
+    const snapshot = JSON.stringify(initiala);
+
+    const invalidGol = adaugaSarcina(initiala, { titlu: "   " }, { id: "3", now: 30 });
+    expect(invalidGol.ok).toBe(false);
+    expect(JSON.stringify(initiala)).toBe(snapshot);
+
+    const invalidLung = adaugaSarcina(initiala, { titlu: "a".repeat(121) }, { id: "3", now: 30 });
+    expect(invalidLung.ok).toBe(false);
+    expect(JSON.stringify(initiala)).toBe(snapshot);
+
+    const rez = adaugaSarcina(
+      initiala,
+      { titlu: "  Examen  ", prioritate: "medie", termen: "2026-12-05" },
+      { id: "3", now: 30 }
+    );
+    expect(rez.ok).toBe(true);
+    if (!rez.ok) return;
+
+    expect(rez.sarcinaNoua.titlu).toBe("Examen");
+    expect(rez.sarcinaNoua.completed).toBe(false);
+    expect(rez.sarcini.map((s) => s.id)).toEqual(["2", "3", "1"]);
+    expect(JSON.stringify(initiala)).toBe(snapshot);
+  });
+
+  it("comutaFinalizareSarcina muta la finalizate si revine cu depasita reactivata la debifare (AC7, AC8, Edge 4.5)", () => {
+    const initiala: Sarcina[] = [
+      maSarcina({ id: "1", titlu: "Restanta", prioritate: "mare", termen: "2026-11-20", completed: false, createdAt: 1 }),
+      maSarcina({ id: "2", titlu: "Proiect", prioritate: "medie", termen: "2026-12-10", completed: false, createdAt: 2 }),
+    ];
+
+    const bifata = comutaFinalizareSarcina(initiala, "1");
+    expect(bifata.find((s) => s.id === "1")?.completed).toBe(true);
+    expect(isSarcinaDepasita(bifata.find((s) => s.id === "1")!, azi)).toBe(false);
+    expect(bifata[bifata.length - 1].id).toBe("1");
+
+    const debifata = comutaFinalizareSarcina(bifata, "1");
+    const revenita = debifata.find((s) => s.id === "1")!;
+    expect(revenita.completed).toBe(false);
+    expect(isSarcinaDepasita(revenita, azi)).toBe(true);
+    expect(debifata[0].id).toBe("1");
+  });
+
+  it("editeazaSarcina actualizeaza campurile, adauga/sterge termen, resorteaza si respinge titlu invalid (AC9-AC11, Edge 4.5)", () => {
+    const initiala: Sarcina[] = [
+      maSarcina({ id: "1", titlu: "Task A", prioritate: "mică", termen: null, createdAt: 1 }),
+      maSarcina({ id: "2", titlu: "Task B", prioritate: "medie", termen: "2026-12-10", createdAt: 2 }),
+    ];
+    const snapshot = JSON.stringify(initiala);
+
+    const cuTermen = editeazaSarcina(initiala, "1", {
+      titlu: "Task A nou",
+      prioritate: "mare",
+      termen: "2026-11-25",
+    });
+    expect(cuTermen.ok).toBe(true);
+    if (!cuTermen.ok) return;
+    expect(cuTermen.sarcini[0].id).toBe("1");
+    expect(cuTermen.sarcini[0].termen).toBe("2026-11-25");
+    expect(isSarcinaDepasita(cuTermen.sarcini[0], azi)).toBe(true);
+
+    const faraTermen = editeazaSarcina(cuTermen.sarcini, "1", {
+      titlu: "Task A fara termen",
+      prioritate: "mare",
+      termen: null,
+    });
+    expect(faraTermen.ok).toBe(true);
+    if (!faraTermen.ok) return;
+    expect(faraTermen.sarcini.find((s) => s.id === "1")?.termen).toBeNull();
+    expect(isSarcinaDepasita(faraTermen.sarcini.find((s) => s.id === "1")!, azi)).toBe(false);
+
+    const invalid = editeazaSarcina(initiala, "2", {
+      titlu: "   ",
+      prioritate: "mare",
+      termen: "2026-12-10",
+    });
+    expect(invalid.ok).toBe(false);
+    expect(JSON.stringify(initiala)).toBe(snapshot);
+  });
+
+  it("stergeSarcina elimina doar tinta si filtrele reflecta tranzitiile active/depasite (AC13, Edge 4.5)", () => {
+    const sarcini: Sarcina[] = [
+      maSarcina({ id: "1", titlu: "Depasita", prioritate: "mare", termen: "2026-11-01", completed: false, createdAt: 1 }),
+      maSarcina({ id: "2", titlu: "Activa", prioritate: "medie", termen: "2026-12-10", completed: false, createdAt: 2 }),
+    ];
+
+    const dupaStergere = stergeSarcina(sarcini, "1");
+    expect(dupaStergere.map((s) => s.id)).toEqual(["2"]);
+    expect(sarcini.length).toBe(2);
+
+    const mutataInViitor = editeazaSarcina(sarcini, "1", {
+      titlu: "Depasita",
+      prioritate: "mare",
+      termen: "2026-12-20",
+    });
+    expect(mutataInViitor.ok).toBe(true);
+    if (mutataInViitor.ok) {
+      expect(filtreazaSarcini(mutataInViitor.sarcini, "depasite", azi).map((s) => s.id)).toEqual([]);
+    }
+  });
+});
