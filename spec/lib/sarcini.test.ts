@@ -14,6 +14,10 @@ import {
   stergeSarcina,
   valideazaInputSarcina,
   valideazaTitlu,
+  citesteSarciniDinStorage,
+  deserializaSarcini,
+  parseazaSarcina,
+  salveazaSarciniInStorage,
   type Prioritate,
   type Sarcina,
 } from "./sarcini";
@@ -614,5 +618,86 @@ describe("CRUD imutabil si resortare automata (AC2-AC4, AC6-AC11, AC13, Edge 4.5
     if (mutataInViitor.ok) {
       expect(filtreazaSarcini(mutataInViitor.sarcini, "depasite", azi).map((s) => s.id)).toEqual([]);
     }
+  });
+});
+
+describe("deserializare defensiva si adaptoare localStorage (AC20, AC21, Edge 4.3)", () => {
+  const createMemoryStorage = (initial: Record<string, string> = {}) => {
+    const store = new Map<string, string>(Object.entries(initial));
+    return {
+      getItem: (key: string) => (store.has(key) ? store.get(key)! : null),
+      setItem: (key: string, value: string) => {
+        store.set(key, value);
+      },
+    };
+  };
+
+  it("parseazaSarcina valideaza campurile si respinge valori invalide (AC20, AC21)", () => {
+    const valid = parseazaSarcina({
+      id: "s-1",
+      titlu: "  Temă DSAAI  ",
+      prioritate: "mare",
+      termen: "2026-12-10",
+      completed: false,
+      createdAt: 1700000000000,
+    });
+    expect(valid).toEqual({
+      id: "s-1",
+      titlu: "Temă DSAAI",
+      prioritate: "mare",
+      termen: "2026-12-10",
+      completed: false,
+      createdAt: 1700000000000,
+    });
+
+    expect(parseazaSarcina({ id: "1", titlu: "x", prioritate: "mare", termen: null, completed: "false", createdAt: 1 })).toBeNull();
+    expect(parseazaSarcina({ id: "1", titlu: "x", prioritate: "mare", termen: "2026-02-30", completed: false, createdAt: 1 })).toBeNull();
+    expect(parseazaSarcina({ id: "1", titlu: "x", prioritate: "urgentă", termen: null, completed: false, createdAt: 1 })).toBeNull();
+    expect(parseazaSarcina({ id: "1", titlu: "   ", prioritate: "medie", termen: null, completed: false, createdAt: 1 })).toBeNull();
+  });
+
+  it("deserializaSarcini trateaza null, JSON corupt, non-array si elemente mixte (AC20, AC21)", () => {
+    expect(deserializaSarcini(null)).toEqual({
+      sarcini: [],
+      corupteIgnorate: 0,
+      eroareRadacina: false,
+    });
+
+    expect(deserializaSarcini("{bad").eroareRadacina).toBe(true);
+    expect(deserializaSarcini('{"a":1}').eroareRadacina).toBe(true);
+
+    const mixt = deserializaSarcini(
+      JSON.stringify([
+        { id: "1", titlu: "Bună", prioritate: "medie", termen: null, completed: false, createdAt: 10 },
+        { id: "", titlu: "Stricată", prioritate: "medie", termen: null, completed: false, createdAt: 20 },
+      ])
+    );
+    expect(mixt.eroareRadacina).toBe(false);
+    expect(mixt.corupteIgnorate).toBe(1);
+    expect(mixt.sarcini.map((s) => s.id)).toEqual(["1"]);
+  });
+
+  it("citesteSarciniDinStorage si salveazaSarciniInStorage sunt reziliente la erori de storage (Edge 4.3)", () => {
+    const storage = createMemoryStorage();
+    const lista: Sarcina[] = [
+      { id: "1", titlu: "Sarcină", prioritate: "medie", termen: null, completed: false, createdAt: 1 },
+    ];
+
+    expect(salveazaSarciniInStorage(storage, lista).ok).toBe(true);
+    expect(citesteSarciniDinStorage(storage).sarcini).toEqual(lista);
+
+    expect(citesteSarciniDinStorage(null).storageIndisponibil).toBe(true);
+    expect(salveazaSarciniInStorage(null, lista).ok).toBe(false);
+
+    const throwingStorage = {
+      getItem: () => {
+        throw new Error("SecurityError");
+      },
+      setItem: () => {
+        throw new Error("QuotaExceededError");
+      },
+    };
+    expect(citesteSarciniDinStorage(throwingStorage).storageIndisponibil).toBe(true);
+    expect(salveazaSarciniInStorage(throwingStorage, lista).ok).toBe(false);
   });
 });
